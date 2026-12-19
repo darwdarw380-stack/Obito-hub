@@ -1,1442 +1,1597 @@
--- Obito Hub - Ultimate Secure Global Chat & Custom Timed Anti-AFK for Kurdish Obby | obito_dev6
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local CoreGui = game:GetService("CoreGui")
-local UserInputService = game:GetService("UserInputService")
+--[[
+    ==================  PAID SCRIPT  ==================
+    ██████╗ ██████╗ ███████╗████████╗ ██████╗     ██████╗ ███████╗██╗  ██╗
+    ██╔═══██╗██╔══██╗██╔════╝╚══██╔══╝██╔═══██╗    ██╔══██╗██╔════╝╚██╗██╔╝
+    ██║   ██║██████╔╝█████╗     ██║   ██║   ██║    ██║  ██║█████╗   ╚███╔╝
+    ██║   ██║██╔══██╗██╔══╝     ██║   ██║   ██║    ██║  ██║██╔══╝   ██╔██╗
+    ╚██████╔╝██████╔╝███████╗   ██║   ╚██████╔╝    ██████╔╝███████╗██╔╝ ██╗
+     ╚═════╝ ╚═════╝ ╚══════╝   ╚═╝    ╚═════╝     ╚═════╝ ╚══════╝╚═╝  ╚═╝
+                    obito dev  |  obeto dex  |  SAB RNG  |  v6.1
+    ==================================================
+]]
+
+local Players           = game:GetService("Players")
+local RunService        = game:GetService("RunService")
+local UserInputService  = game:GetService("UserInputService")
+local TweenService      = game:GetService("TweenService")
+local StarterGui        = game:GetService("StarterGui")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting          = game:GetService("Lighting")
+local TextChatService   = game:GetService("TextChatService")
+local Stats             = game:GetService("Stats")
+
 local LocalPlayer = Players.LocalPlayer
+local PlayerGui   = LocalPlayer:WaitForChild("PlayerGui")
 
--- Ultimate Impenetrable Anti-Kick & Error 267 Shield (Anti-Kick For Kurdish Obby)
-pcall(function()
-    local mt = getrawmetatable(game)
-    setreadonly(mt, false)
-    local oldNamecall = mt.__namecall
-    local oldIndex = mt.__index
-    
-    mt.__namecall = newcclosure(function(self, ...)
-        local method = getnamecallmethod()
-        local args = {...}
-        
-        if method == "Kick" or method == "kick" or method == "BAN" or method == "Ban" or method == "pcall" then
-            if self == LocalPlayer then
-                warn("[Obito Hub Ultimate Anti-Kick]: Critical kick/ban/error 267 attempt blocked successfully!")
-                return
-            end
-        end
-        
-        return oldNamecall(self, ...)
-    end)
-    
-    mt.__index = newcclosure(function(self, k)
-        if self == LocalPlayer and (k == "Kick" or k == "kick") then
-            return function()
-                warn("[Obito Hub Ultimate Anti-Kick]: Blocked property-based kick.")
-                return
-            end
-        end
-        return oldIndex(self, k)
-    end)
-    
-    setreadonly(mt, true)
-end)
-
--- CoreGui Teleport/Kick UI Hijacker (Removes Error 267 Prompt completely)
-pcall(function()
-    CoreGui.ChildAdded:Connect(function(child)
-        if child.Name == "RobloxPromptGui" or child.Name == "ErrorPrompt" then
-            task.spawn(function()
-                local prompt = child:FindFirstChild("PromptStyle") or child:FindFirstChild("MessageArea") or child
-                if prompt then
-                    child:Destroy()
-                    warn("[Obito Hub]: Successfully intercepted and destroyed kick/error GUI prompt!")
-                end
-            end)
-        end
-    end)
-end)
-
--- Main GUI Creation (Secure in CoreGui) - Black Glass Design
-local ObitoGui = Instance.new("ScreenGui")
-ObitoGui.Name = "ObitoHubGameScriptsSecure"
-ObitoGui.Parent = CoreGui
-ObitoGui.ResetOnSpawn = false
-ObitoGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-
-local MainFrame = Instance.new("Frame")
-MainFrame.Name = "MainFrame"
-MainFrame.Parent = ObitoGui
-MainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-MainFrame.BackgroundTransparency = 0.4
-MainFrame.BorderSizePixel = 0
-MainFrame.Position = UDim2.new(0.5, -200, 0.5, -220)
-MainFrame.Size = UDim2.new(0, 400, 0, 420)
-MainFrame.Active = true
-MainFrame.Draggable = true
-
-local MainCorner = Instance.new("UICorner")
-MainCorner.CornerRadius = UDim.new(0, 6)
-MainCorner.Parent = MainFrame
-
--- Top Bar - Red Theme
-local TopBar = Instance.new("Frame")
-TopBar.Name = "TopBar"
-TopBar.Parent = MainFrame
-TopBar.BackgroundColor3 = Color3.fromRGB(180, 20, 20)
-TopBar.BackgroundTransparency = 0.1
-TopBar.Size = UDim2.new(1, 0, 0, 36)
-
-local TopCorner = Instance.new("UICorner")
-TopCorner.CornerRadius = UDim.new(0, 6)
-TopCorner.Parent = TopBar
-
-local Title = Instance.new("TextLabel")
-Title.Parent = TopBar
-Title.BackgroundTransparency = 1
-Title.Position = UDim2.new(0, 40, 0, 0)
-Title.Size = UDim2.new(0.7, 0, 1, 0)
-Title.Font = Enum.Font.GothamBold
-Title.Text = "obito | سەرۆک owner (Protected)"
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.TextSize = 10
-Title.TextXAlignment = Enum.TextXAlignment.Left
-
--- Built-in Gradient Logo (Red Theme)
-local CustomLogoBadge = Instance.new("Frame")
-CustomLogoBadge.Name = "CustomLogoBadge"
-CustomLogoBadge.Parent = TopBar
-CustomLogoBadge.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-CustomLogoBadge.Position = UDim2.new(0, 6, 0.5, -12)
-CustomLogoBadge.Size = UDim2.new(0, 24, 0, 24)
-
-local BadgeCorner = Instance.new("UICorner")
-BadgeCorner.CornerRadius = UDim.new(1, 0)
-BadgeCorner.Parent = CustomLogoBadge
-
-local BadgeGrad = Instance.new("UIGradient")
-BadgeGrad.Color = ColorSequence.new{
-    ColorSequenceKeypoint.new(0.0, Color3.fromRGB(255, 60, 60)),
-    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(180, 20, 20)),
-    ColorSequenceKeypoint.new(1.0, Color3.fromRGB(120, 0, 0))
+-- ================= ڕێکخستن =================
+local CONFIG = {
+    autoBat       = true,
+    batAura       = false,
+    autoDuel      = false,
+    rangeAutoWin  = false,
+    spinPaid      = false,
+    fpsBoost      = false,
+    codeRedeemer  = true,
+    boardReader   = true,
+    auraRange     = 8,
+    attackDelay   = 0.06,
+    auraDelay     = 0.07,
+    duelDelay     = 0.04,
+    spinDelay     = 0.03,
+    spinSpeed     = 55,
+    spinRadius    = 4.2,
+    dashHold      = 0.32,
+    backDelay     = 0.18,
+    codeWindow    = 8,
+    boardDelay    = 0.35,
+    refreshDelay  = 8,
 }
-BadgeGrad.Parent = CustomLogoBadge
+local AURA_MIN, AURA_MAX = 3, 30
+local ATTACK_PATTERN = "hit|attack|swing|damage|bat|slash|punch"
+local CODE_PREFIXES = {
+    "code is", "cod is", "codes is", "code:", "cod:", "code =", "cod =", "code", "cod"
+}
+local ADMIN_KEYWORDS = { "admin", "owner", "host", "mod", "jump", "code" }
+local BLOCK = {
+    codes = true, code = true, submit = true, redeem = true, luck = true, cash = true,
+    duel = true, claim = true, close = true, open = true, play = true, info = true,
+    stats = true, shop = true, rebirth = true, upgrade = true, max = true, level = true,
+    free = true, sale = true, here = true, from = true, your = true, you = true,
+    hi = true, ok = true, wait = true, lol = true, yes = true, no = true, gg = true,
+}
+-- ==============================================
 
-local BadgeText = Instance.new("TextLabel")
-BadgeText.Parent = CustomLogoBadge
-BadgeText.BackgroundTransparency = 1
-BadgeText.Size = UDim2.new(1, 0, 1, 0)
-BadgeText.Font = Enum.Font.GothamBold
-BadgeText.Text = "O"
-BadgeText.TextColor3 = Color3.fromRGB(255, 255, 255)
-BadgeText.TextSize = 13
+pcall(function()
+    for _, n in ipairs({ "obeto_dex", "obito_splash", "obito_key" }) do
+        local old = PlayerGui:FindFirstChild(n)
+        if old then old:Destroy() end
+    end
+end)
 
--- Target Thumbnail Profile Image on TopBar
-local TargetImage = Instance.new("ImageLabel")
-TargetImage.Name = "TargetImage"
-TargetImage.Parent = TopBar
-TargetImage.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
-TargetImage.BackgroundTransparency = 0.5
-TargetImage.Position = UDim2.new(1, -34, 0.5, -12)
-TargetImage.Size = UDim2.new(0, 24, 0, 24)
-TargetImage.Image = "rbxassetid://0"
+-- ================= PAID SCRIPT — کلیل =================
+local THE_KEY = "obitodev100"
+local KEY_FILE = "obito_key.txt"
+local KEY_TTL = 86400
+local verified = false
 
-local ImgCorner = Instance.new("UICorner")
-ImgCorner.CornerRadius = UDim.new(1, 0)
-ImgCorner.Parent = TargetImage
-
--- Left Side Tab Holder (Glass effect)
-local TabContainer = Instance.new("ScrollingFrame")
-TabContainer.Parent = MainFrame
-TabContainer.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-TabContainer.BackgroundTransparency = 0.6
-TabContainer.Position = UDim2.new(0, 6, 0, 44)
-TabContainer.Size = UDim2.new(0, 130, 1, -50)
-TabContainer.CanvasSize = UDim2.new(0, 0, 4.2, 0)
-TabContainer.ScrollBarThickness = 2
-
-local TabCorner = Instance.new("UICorner")
-TabCorner.CornerRadius = UDim.new(0, 4)
-TabCorner.Parent = TabContainer
-
-local TabListLayout = Instance.new("UIListLayout")
-TabListLayout.Parent = TabContainer
-TabListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-TabListLayout.Padding = UDim.new(0, 4)
-
--- Content Pages Container (Right Side)
-local PagesContainer = Instance.new("Frame")
-PagesContainer.Parent = MainFrame
-PagesContainer.BackgroundTransparency = 1
-PagesContainer.Position = UDim2.new(0, 142, 0, 44)
-PagesContainer.Size = UDim2.new(1, -148, 1, -50)
-
--- Function to Create Tabs & Pages
-local function CreateTab(name)
-    local Page = Instance.new("ScrollingFrame")
-    Page.Name = name .. "Page"
-    Page.Parent = PagesContainer
-    Page.BackgroundTransparency = 1
-    Page.Size = UDim2.new(1, 0, 1, 0)
-    Page.CanvasSize = UDim2.new(0, 0, 5.5, 0)
-    Page.ScrollBarThickness = 2
-    Page.Visible = false
-    
-    local PList = Instance.new("UIListLayout")
-    PList.Parent = Page
-    PList.SortOrder = Enum.SortOrder.LayoutOrder
-    PList.Padding = UDim.new(0, 6)
-    
-    local TabBtn = Instance.new("TextButton")
-    TabBtn.Parent = TabContainer
-    TabBtn.BackgroundColor3 = Color3.fromRGB(140, 20, 20)
-    TabBtn.BackgroundTransparency = 0.3
-    TabBtn.Size = UDim2.new(1, -4, 0, 28)
-    TabBtn.Font = Enum.Font.GothamBold
-    TabBtn.Text = name
-    TabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    TabBtn.TextSize = 10
-    
-    local TBtnCorner = Instance.new("UICorner")
-    TBtnCorner.CornerRadius = UDim.new(0, 4)
-    TBtnCorner.Parent = TabBtn
-    
-    TabBtn.MouseButton1Click:Connect(function()
-        for _, p in pairs(PagesContainer:GetChildren()) do
-            if p:IsA("ScrollingFrame") then p.Visible = false end
+pcall(function()
+    if isfile and isfile(KEY_FILE) then
+        local data = readfile(KEY_FILE)
+        local savedKey, stamp = data:match("^([^|]+)|(%d+)$")
+        if savedKey == THE_KEY and stamp and (os.time() - tonumber(stamp)) < KEY_TTL then
+            verified = true
         end
-        for _, b in pairs(TabContainer:GetChildren()) do
-            if b:IsA("TextButton") then 
-                b.BackgroundColor3 = Color3.fromRGB(140, 20, 20) 
-                b.BackgroundTransparency = 0.3
+    end
+end)
+
+if not verified then
+    local keyGui = Instance.new("ScreenGui")
+    keyGui.Name = "obito_key"
+    keyGui.IgnoreGuiInset = true
+    keyGui.DisplayOrder = 1000
+    keyGui.ResetOnSpawn = false
+    keyGui.Parent = PlayerGui
+
+    local keyVeil = Instance.new("Frame")
+    keyVeil.Size = UDim2.fromScale(1, 1)
+    keyVeil.BackgroundColor3 = Color3.fromRGB(9, 7, 16)
+    keyVeil.BackgroundTransparency = 0.08
+    keyVeil.BorderSizePixel = 0
+    keyVeil.Parent = keyGui
+
+    local keyCard = Instance.new("Frame")
+    keyCard.Size = UDim2.fromOffset(300, 218)
+    keyCard.Position = UDim2.new(0.5, -150, 0.5, -109)
+    keyCard.BackgroundColor3 = Color3.fromRGB(18, 15, 26)
+    keyCard.BorderSizePixel = 0
+    keyCard.Parent = keyGui
+
+    local keyCardC = Instance.new("UICorner")
+    keyCardC.CornerRadius = UDim.new(0, 16)
+    keyCardC.Parent = keyCard
+
+    local keyCardS = Instance.new("UIStroke")
+    keyCardS.Color = Color3.fromRGB(140, 90, 230)
+    keyCardS.Thickness = 1.5
+    keyCardS.Transparency = 0.2
+    keyCardS.Parent = keyCard
+
+    local paidBadge = Instance.new("TextLabel")
+    paidBadge.Size = UDim2.fromOffset(104, 20)
+    paidBadge.Position = UDim2.new(0.5, -52, 0, 16)
+    paidBadge.BackgroundColor3 = Color3.fromRGB(70, 35, 130)
+    paidBadge.Font = Enum.Font.GothamBlack
+    paidBadge.TextSize = 10
+    paidBadge.TextColor3 = Color3.fromRGB(235, 220, 255)
+    paidBadge.Text = "PAID SCRIPT"
+    paidBadge.Parent = keyCard
+
+    local paidC = Instance.new("UICorner")
+    paidC.CornerRadius = UDim.new(1, 0)
+    paidC.Parent = paidBadge
+
+    local keyTitle = Instance.new("TextLabel")
+    keyTitle.Size = UDim2.new(1, 0, 0, 30)
+    keyTitle.Position = UDim2.fromOffset(0, 44)
+    keyTitle.BackgroundTransparency = 1
+    keyTitle.Font = Enum.Font.GothamBlack
+    keyTitle.TextSize = 23
+    keyTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    keyTitle.Text = "obito dev"
+    keyTitle.Parent = keyCard
+
+    local keyGrad = Instance.new("UIGradient")
+    keyGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(175, 130, 255)),
+    })
+    keyGrad.Parent = keyTitle
+
+    local keySub = Instance.new("TextLabel")
+    keySub.Size = UDim2.new(1, 0, 0, 18)
+    keySub.Position = UDim2.fromOffset(0, 74)
+    keySub.BackgroundTransparency = 1
+    keySub.Font = Enum.Font.GothamMedium
+    keySub.TextSize = 12
+    keySub.TextColor3 = Color3.fromRGB(180, 168, 210)
+    keySub.Text = "کلیلەکە بنووسە بۆ بەکارهێنان"
+    keySub.Parent = keyCard
+
+    local keyBox = Instance.new("TextBox")
+    keyBox.Size = UDim2.fromOffset(230, 34)
+    keyBox.Position = UDim2.new(0.5, -115, 0, 104)
+    keyBox.BackgroundColor3 = Color3.fromRGB(33, 28, 44)
+    keyBox.BorderSizePixel = 0
+    keyBox.Font = Enum.Font.Code
+    keyBox.TextSize = 14
+    keyBox.PlaceholderText = "کلیل..."
+    keyBox.PlaceholderColor3 = Color3.fromRGB(115, 108, 135)
+    keyBox.TextColor3 = Color3.fromRGB(240, 236, 250)
+    keyBox.Text = ""
+    keyBox.ClearTextOnFocus = false
+    keyBox.Parent = keyCard
+
+    local keyBoxC = Instance.new("UICorner")
+    keyBoxC.CornerRadius = UDim.new(0, 8)
+    keyBoxC.Parent = keyBox
+
+    local keyBtn = Instance.new("TextButton")
+    keyBtn.Size = UDim2.fromOffset(230, 34)
+    keyBtn.Position = UDim2.new(0.5, -115, 0, 148)
+    keyBtn.BackgroundColor3 = Color3.fromRGB(120, 62, 230)
+    keyBtn.Font = Enum.Font.GothamBold
+    keyBtn.TextSize = 13
+    keyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    keyBtn.Text = "Verify"
+    keyBtn.AutoButtonColor = false
+    keyBtn.Parent = keyCard
+
+    local keyBtnC = Instance.new("UICorner")
+    keyBtnC.CornerRadius = UDim.new(0, 8)
+    keyBtnC.Parent = keyBtn
+
+    local keyMsg = Instance.new("TextLabel")
+    keyMsg.Size = UDim2.new(1, -20, 0, 16)
+    keyMsg.Position = UDim2.new(0, 10, 1, -22)
+    keyMsg.BackgroundTransparency = 1
+    keyMsg.Font = Enum.Font.GothamMedium
+    keyMsg.TextSize = 11
+    keyMsg.TextColor3 = Color3.fromRGB(235, 120, 120)
+    keyMsg.Text = ""
+    keyMsg.Parent = keyCard
+
+    local function shake()
+        local base = keyCard.Position
+        for _, off in ipairs({ 12, -12, 8, -8, 0 }) do
+            keyCard.Position = UDim2.new(base.X.Scale, base.X.Offset + off, base.Y.Scale, base.Y.Offset)
+            task.wait(0.045)
+        end
+    end
+
+    local function verify()
+        if verified then return end
+        local entered = keyBox.Text:gsub("%s", "")
+
+        if entered:lower() == THE_KEY then
+            verified = true
+            pcall(function()
+                if writefile then writefile(KEY_FILE, THE_KEY .. "|" .. tostring(os.time())) end
+            end)
+            keyMsg.TextColor3 = Color3.fromRGB(140, 220, 160)
+            keyMsg.Text = "کلیل ڕاستە — ٢٤ کاتژمێر لە بیر دەمێنێت"
+            TweenService:Create(keyCard, TweenInfo.new(0.25), { BackgroundColor3 = Color3.fromRGB(26, 46, 34) }):Play()
+            task.wait(0.4)
+            for _, d in ipairs(keyGui:GetDescendants()) do
+                if d:IsA("TextLabel") or d:IsA("TextBox") then
+                    TweenService:Create(d, TweenInfo.new(0.3), { TextTransparency = 1, BackgroundTransparency = 1 }):Play()
+                elseif d:IsA("Frame") then
+                    TweenService:Create(d, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
+                elseif d:IsA("UIStroke") then
+                    TweenService:Create(d, TweenInfo.new(0.3), { Transparency = 1 }):Play()
+                end
             end
-        end
-        Page.Visible = true
-        TabBtn.BackgroundColor3 = Color3.fromRGB(200, 30, 30)
-        TabBtn.BackgroundTransparency = 0.1
-    end)
-    
-    return Page
-end
-
--- Create Remaining Tabs
-local MainTabPage = CreateTab("ترۆڵ (Troll)")
-local AntiKickObbyPage = CreateTab("Anti-Kick Obby")
-local AntiTabPage = CreateTab("ئەنتی (Anti)")
-local Duels1v1Page = CreateTab("سەر بڕاوەکان")
-local TranslateTabPage = CreateTab("وەگێڕ (Translate)")
-local SafetyTabPage = CreateTab("دژە هاک (Safety)")
-local PlayersTabPage = CreateTab("فڕین / خێرا")
-local RadioHubPage = CreateTab("رادیۆ (Radio)")
-
--- Helper to create Toggle buttons
-local function CreateToggleComponent(parent, name, callback)
-    local Frame = Instance.new("Frame")
-    Frame.Parent = parent
-    Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-    Frame.BackgroundTransparency = 0.5
-    Frame.Size = UDim2.new(1, -4, 0, 32)
-    
-    local FCorner = Instance.new("UICorner")
-    FCorner.CornerRadius = UDim.new(0, 4)
-    FCorner.Parent = Frame
-    
-    local Label = Instance.new("TextLabel")
-    Label.Parent = Frame
-    Label.BackgroundTransparency = 1
-    Label.Position = UDim2.new(0, 6, 0, 0)
-    Label.Size = UDim2.new(0.75, 0, 1, 0)
-    Label.Font = Enum.Font.GothamBold
-    Label.Text = name
-    Label.TextColor3 = Color3.fromRGB(255, 255, 255)
-    Label.TextSize = 10
-    Label.TextXAlignment = Enum.TextXAlignment.Left
-    
-    local SquareBtn = Instance.new("TextButton")
-    SquareBtn.Parent = Frame
-    SquareBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
-    SquareBtn.Position = UDim2.new(1, -28, 0.5, -10)
-    SquareBtn.Size = UDim2.new(0, 20, 0, 20)
-    SquareBtn.Font = Enum.Font.GothamBold
-    SquareBtn.Text = "❌"
-    SquareBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    SquareBtn.TextSize = 10
-    
-    local SCorner = Instance.new("UICorner")
-    SCorner.CornerRadius = UDim.new(0, 3)
-    SCorner.Parent = SquareBtn
-    
-    local toggled = false
-    SquareBtn.MouseButton1Click:Connect(function()
-        toggled = not toggled
-        if toggled then
-            SquareBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 80)
-            SquareBtn.Text = "✔"
+            task.wait(0.32)
+            keyGui:Destroy()
         else
-            SquareBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
-            SquareBtn.Text = "❌"
+            keyMsg.TextColor3 = Color3.fromRGB(235, 120, 120)
+            keyMsg.Text = "کلیلەکە هەڵەیە"
+            task.spawn(shake)
         end
-        callback(toggled)
+    end
+
+    keyBtn.MouseButton1Click:Connect(verify)
+    keyBox.FocusLost:Connect(function(enter)
+        if enter then verify() end
+    end)
+
+    repeat task.wait(0.05) until verified
+end
+-- ==================================================
+
+local inDuel = false
+local attackRemotes = {}
+local promptCache = {}
+local codeBuffer = ""
+local lastCodeAt = 0
+local lastChat, lastChatAt = "", 0
+local seenBoard, submitted, trusted = {}, {}, {}
+local boardLabels = {}
+local CodeLbl, CodeStatus, ManualBox, DuelStatus
+local autoTarget = nil
+local spinAngle = 0
+
+local function getChar()
+    local char = LocalPlayer.Character
+    if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if not hum then return end
+    return char, hrp, hum
+end
+
+local function toast(txt)
+    pcall(function()
+        StarterGui:SetCore("SendNotification", { Title = "obito dev", Text = txt, Duration = 2 })
     end)
 end
 
--- PLACEHOLDER FOR SELECTED TARGET (No more click-to-select popup)
-local SelectedTarget = nil
+local function status(txt)
+    if CodeStatus then CodeStatus.Text = txt end
+end
 
--- ANTI-KICK FOR KURDISH OBBY TAB
-local AntiKickMainFrame = Instance.new("Frame")
-AntiKickMainFrame.Parent = AntiKickObbyPage
-AntiKickMainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-AntiKickMainFrame.BackgroundTransparency = 0.5
-AntiKickMainFrame.Size = UDim2.new(1, -4, 0, 260)
-local AKMFC = Instance.new("UICorner") AKMFC.CornerRadius = UDim.new(0, 4) AKMFC.Parent = AntiKickMainFrame
-
-local AntiKickStatus = Instance.new("TextLabel")
-AntiKickStatus.Parent = AntiKickMainFrame
-AntiKickStatus.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
-AntiKickStatus.Position = UDim2.new(0, 6, 0, 8)
-AntiKickStatus.Size = UDim2.new(1, -12, 0, 45)
-AntiKickStatus.Font = Enum.Font.GothamBold
-AntiKickStatus.Text = "🛡️ Anti-AFK & Infinite Jump کارایە\nکاتی دیاریکراو دابنە و دوگمە بخەرە کار!"
-AntiKickStatus.TextColor3 = Color3.fromRGB(0, 255, 120)
-AntiKickStatus.TextSize = 9
-AntiKickStatus.TextWrapped = true
-local AKSC = Instance.new("UICorner") AKSC.CornerRadius = UDim.new(0, 3) AKSC.Parent = AntiKickStatus
-
-local TimeInputBox = Instance.new("TextBox")
-TimeInputBox.Parent = AntiKickMainFrame
-TimeInputBox.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
-TimeInputBox.Position = UDim2.new(0, 6, 0, 60)
-TimeInputBox.Size = UDim2.new(1, -12, 0, 36)
-TimeInputBox.Font = Enum.Font.GothamBold
-TimeInputBox.PlaceholderText = "کاتی سەعات بنووسە (لە 1 بۆ 999 سەعات)..."
-TimeInputBox.Text = "1"
-TimeInputBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-TimeInputBox.TextSize = 10
-local TIBC = Instance.new("UICorner") TIBC.CornerRadius = UDim.new(0, 3) TIBC.Parent = TimeInputBox
-
-local AFKToggleBtn = Instance.new("TextButton")
-AFKToggleBtn.Parent = AntiKickMainFrame
-AFKToggleBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
-AFKToggleBtn.Position = UDim2.new(0, 6, 0, 104)
-AFKToggleBtn.Size = UDim2.new(1, -12, 0, 42)
-AFKToggleBtn.Font = Enum.Font.GothamBold
-AFKToggleBtn.Text = "❌ ئەنتی ئەیفەکەی نەخراوەتە ئیش"
-AFKToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-AFKToggleBtn.TextSize = 10
-local ATBC = Instance.new("UICorner") ATBC.CornerRadius = UDim.new(0, 3) ATBC.Parent = AFKToggleBtn
-
-local TimerCountdownLabel = Instance.new("TextLabel")
-TimerCountdownLabel.Parent = AntiKickMainFrame
-TimerCountdownLabel.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
-TimerCountdownLabel.Position = UDim2.new(0, 6, 0, 154)
-TimerCountdownLabel.Size = UDim2.new(1, -12, 0, 40)
-TimerCountdownLabel.Font = Enum.Font.GothamBold
-TimerCountdownLabel.Text = "⏳ ماوەی ماوە: 00:00:00"
-TimerCountdownLabel.TextColor3 = Color3.fromRGB(255, 215, 0)
-TimerCountdownLabel.TextSize = 9
-local TCLD = Instance.new("UICorner") TCLD.CornerRadius = UDim.new(0, 3) TCLD.Parent = TimerCountdownLabel
-
-local VirtualUser = game:GetService("VirtualUser")
-LocalPlayer.Idled:Connect(function()
-    pcall(function()
-        VirtualUser:CaptureController()
-        VirtualUser:ClickButton2(Vector2.new())
-    end)
-end)
-
-local obbyAfkActive = false
-local afkLoopThread = nil
-
-AFKToggleBtn.MouseButton1Click:Connect(function()
-    obbyAfkActive = not obbyAfkActive
-    if obbyAfkActive then
-        AFKToggleBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 80)
-        AFKToggleBtn.Text = "✔ نوسراوە و کارا کرا! (Active)"
-        AntiKickStatus.Text = "🛡️ Anti-AFK & Infinite Jump بۆ کوردش ئۆبی کارا بوو بە سەرکەوتوویی!"
-        
-        local hoursVal = tonumber(TimeInputBox.Text) or 1
-        hoursVal = math.clamp(hoursVal, 1, 999)
-        local totalSeconds = hoursVal * 3600
-        
-        afkLoopThread = task.spawn(function()
-            local elapsed = 0
-            while obbyAfkActive and elapsed < totalSeconds do
-                pcall(function()
-                    local char = LocalPlayer.Character
-                    if char and char:FindFirstChild("Humanoid") then
-                        char.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
-                    end
-                end)
-                
-                local rem = totalSeconds - elapsed
-                local h = math.floor(rem / 3600)
-                local m = math.floor((rem % 3600) / 60)
-                local s = rem % 60
-                TimerCountdownLabel.Text = string.format("⏳ ماوەی ماوە: %02d:%02d:%02d (جەمپی بەردەوام کارایە)", h, m, s)
-                
-                task.wait(1)
-                elapsed = elapsed + 1
+local function getEnemies()
+    local list = {}
+    local _, hrp = getChar()
+    if not hrp then return list end
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.Character then
+            local ihrp = plr.Character:FindFirstChild("HumanoidRootPart")
+            local ihum = plr.Character:FindFirstChildOfClass("Humanoid")
+            if ihrp and ihum and ihum.Health > 0 and ihrp.Position.Y > -100 then
+                table.insert(list, { player = plr, hrp = ihrp, dist = (hrp.Position - ihrp.Position).Magnitude })
             end
-            
-            obbyAfkActive = false
-            AFKToggleBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
-            AFKToggleBtn.Text = "❌ ئەنتی ئەیفەکەی نەخراوەتە ئیش"
-            TimerCountdownLabel.Text = "⏳ کاتی دیاریکراو تەواو بوو!"
-        end)
-    else
-        obbyAfkActive = false
-        if afkLoopThread then
-            task.cancel(afkLoopThread)
-            afkLoopThread = nil
         end
-        AFKToggleBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
-        AFKToggleBtn.Text = "❌ ئەنتی ئەیفەکەی نەخراوەتە ئیش"
-        AntiKickStatus.Text = "⚠ ئەنتی ئەیفەکەی ڕاگیرا."
-        TimerCountdownLabel.Text = "⏳ ماوەی ماوە: 00:00:00"
     end
-end)
-
-CreateToggleComponent(AntiKickObbyPage, "🔒 پاراستنی توند دژی دەرکردن (Absolute Anti-Error 267)", function(state)
-    if state then
-        AntiKickStatus.Text = "🛡️ سیستەمی دژە لێفت و دەرکردن زۆر بە‌هێز کارا کرا!"
-    else
-        AntiKickStatus.Text = "⚠ ئاگاداری: پاراستن کەمکرایەوە."
-    end
-end)
-
--- RADIO HUB TAB
-local CurrentRadioSound = nil
-local CurrentRadioVolume = 5
-local CurrentRadioSpeed = 1.0
-
-local RadioMainFrame = Instance.new("Frame")
-RadioMainFrame.Parent = RadioHubPage
-RadioMainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-RadioMainFrame.BackgroundTransparency = 0.5
-RadioMainFrame.Size = UDim2.new(1, -4, 0, 150)
-
-local RMFC = Instance.new("UICorner")
-RMFC.CornerRadius = UDim.new(0, 4)
-RMFC.Parent = RadioMainFrame
-
-local RadioStatusLabel = Instance.new("TextLabel")
-RadioStatusLabel.Parent = RadioMainFrame
-RadioStatusLabel.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
-RadioStatusLabel.Position = UDim2.new(0, 6, 0, 8)
-RadioStatusLabel.Size = UDim2.new(1, -12, 0, 32)
-RadioStatusLabel.Font = Enum.Font.GothamBold
-RadioStatusLabel.Text = "📻 ڕادیۆ ئامادەیە (خێرایی: 1.0x)"
-RadioStatusLabel.TextColor3 = Color3.fromRGB(255, 60, 60)
-RadioStatusLabel.TextSize = 9
-RadioStatusLabel.TextWrapped = true
-
-local RSLC = Instance.new("UICorner")
-RSLC.CornerRadius = UDim.new(0, 3)
-RSLC.Parent = RadioStatusLabel
-
-local StopRadioBtn = Instance.new("TextButton")
-StopRadioBtn.Parent = RadioMainFrame
-StopRadioBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
-StopRadioBtn.Position = UDim2.new(0, 6, 0, 44)
-StopRadioBtn.Size = UDim2.new(0.32, -4, 0, 26)
-StopRadioBtn.Font = Enum.Font.GothamBold
-StopRadioBtn.Text = "⏹ وەستان (Stop)"
-StopRadioBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-StopRadioBtn.TextSize = 9
-local SRBC = Instance.new("UICorner") SRBC.CornerRadius = UDim.new(0, 3) SRBC.Parent = StopRadioBtn
-
-local VolDownBtn = Instance.new("TextButton")
-VolDownBtn.Parent = RadioMainFrame
-VolDownBtn.BackgroundColor3 = Color3.fromRGB(140, 20, 20)
-VolDownBtn.Position = UDim2.new(0.34, 0, 0, 44)
-VolDownBtn.Size = UDim2.new(0.32, -4, 0, 26)
-VolDownBtn.Font = Enum.Font.GothamBold
-VolDownBtn.Text = "🔉 کزی دەنگ"
-VolDownBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-VolDownBtn.TextSize = 9
-local VDBC = Instance.new("UICorner") VDBC.CornerRadius = UDim.new(0, 3) VDBC.Parent = VolDownBtn
-
-local VolUpBtn = Instance.new("TextButton")
-VolUpBtn.Parent = RadioMainFrame
-VolUpBtn.BackgroundColor3 = Color3.fromRGB(200, 30, 30)
-VolUpBtn.Position = UDim2.new(0.68, 0, 0, 44)
-VolUpBtn.Size = UDim2.new(0.32, -4, 0, 26)
-VolUpBtn.Font = Enum.Font.GothamBold
-VolUpBtn.Text = "🔊 زۆری دەنگ"
-VolUpBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-VolUpBtn.TextSize = 9
-local VUBC = Instance.new("UICorner") VUBC.CornerRadius = UDim.new(0, 3) VUBC.Parent = VolUpBtn
-
-local SpeedSlowBtn = Instance.new("TextButton")
-SpeedSlowBtn.Parent = RadioMainFrame
-SpeedSlowBtn.BackgroundColor3 = Color3.fromRGB(150, 80, 0)
-SpeedSlowBtn.Position = UDim2.new(0, 6, 0, 74)
-SpeedSlowBtn.Size = UDim2.new(0.32, -4, 0, 26)
-SpeedSlowBtn.Font = Enum.Font.GothamBold
-SpeedSlowBtn.Text = "🐢 خاوکردنەوە (-)"
-SpeedSlowBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-SpeedSlowBtn.TextSize = 9
-local SSBC = Instance.new("UICorner") SSBC.CornerRadius = UDim.new(0, 3) SSBC.Parent = SpeedSlowBtn
-
-local SpeedResetBtn = Instance.new("TextButton")
-SpeedResetBtn.Parent = RadioMainFrame
-SpeedResetBtn.BackgroundColor3 = Color3.fromRGB(90, 90, 90)
-SpeedResetBtn.Position = UDim2.new(0.34, 0, 0, 74)
-SpeedResetBtn.Size = UDim2.new(0.32, -4, 0, 26)
-SpeedResetBtn.Font = Enum.Font.GothamBold
-SpeedResetBtn.Text = "⚡ ئاسایی (1.0x)"
-SpeedResetBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-SpeedResetBtn.TextSize = 9
-local SRRBC = Instance.new("UICorner") SRRBC.CornerRadius = UDim.new(0, 3) SRRBC.Parent = SpeedResetBtn
-
-local SpeedFastBtn = Instance.new("TextButton")
-SpeedFastBtn.Parent = RadioMainFrame
-SpeedFastBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 100)
-SpeedFastBtn.Position = UDim2.new(0.68, 0, 0, 74)
-SpeedFastBtn.Size = UDim2.new(0.32, -4, 0, 26)
-SpeedFastBtn.Font = Enum.Font.GothamBold
-SpeedFastBtn.Text = "🚀 خێراکردن (+)"
-SpeedFastBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-SpeedFastBtn.TextSize = 9
-local SFBC = Instance.new("UICorner") SFBC.CornerRadius = UDim.new(0, 3) SFBC.Parent = SpeedFastBtn
-
-local CustomIDBox = Instance.new("TextBox")
-CustomIDBox.Parent = RadioMainFrame
-CustomIDBox.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
-CustomIDBox.Position = UDim2.new(0, 6, 0, 106)
-CustomIDBox.Size = UDim2.new(0.65, -4, 0, 32)
-CustomIDBox.Font = Enum.Font.Gotham
-CustomIDBox.PlaceholderText = "کۆدی گۆرانی بنووسە..."
-CustomIDBox.Text = ""
-CustomIDBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-CustomIDBox.TextSize = 9
-local CIDC = Instance.new("UICorner") CIDC.CornerRadius = UDim.new(0, 3) CIDC.Parent = CustomIDBox
-
-local PlayCustomBtn = Instance.new("TextButton")
-PlayCustomBtn.Parent = RadioMainFrame
-PlayCustomBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 80)
-PlayCustomBtn.Position = UDim2.new(0.67, 0, 0, 106)
-PlayCustomBtn.Size = UDim2.new(0.33, -4, 0, 32)
-PlayCustomBtn.Font = Enum.Font.GothamBold
-PlayCustomBtn.Text = "▶ لێدان"
-PlayCustomBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-PlayCustomBtn.TextSize = 9
-local PCBC = Instance.new("UICorner") PCBC.CornerRadius = UDim.new(0, 3) PCBC.Parent = PlayCustomBtn
-
-local function PlaySongById(songId)
-    pcall(function()
-        local char = LocalPlayer.Character
-        if char and char:FindFirstChild("HumanoidRootPart") then
-            if CurrentRadioSound then
-                CurrentRadioSound:Destroy()
-            end
-            local sound = Instance.new("Sound")
-            sound.Name = "ObitoHubRadioSound"
-            sound.SoundId = "rbxassetid://" .. tostring(songId)
-            sound.Volume = CurrentRadioVolume
-            sound.PlaybackSpeed = CurrentRadioSpeed
-            sound.Looped = true
-            sound.Parent = char.HumanoidRootPart
-            sound:Play()
-            CurrentRadioSound = sound
-            RadioStatusLabel.Text = "▶ لێدەدات: " .. tostring(songId) .. " (خێرایی: " .. string.format("%.1f", CurrentRadioSpeed) .. "x)"
-        end
-    end)
+    table.sort(list, function(a, b) return a.dist < b.dist end)
+    return list
 end
 
-StopRadioBtn.MouseButton1Click:Connect(function()
-    pcall(function()
-        if CurrentRadioSound then
-            CurrentRadioSound:Stop()
-            CurrentRadioSound:Destroy()
-            CurrentRadioSound = nil
-        end
-        RadioStatusLabel.Text = "⏹ ڕادیۆ وەستا."
-    end)
-end)
-
-VolDownBtn.MouseButton1Click:Connect(function()
-    CurrentRadioVolume = math.max(1, CurrentRadioVolume - 2)
-    if CurrentRadioSound then CurrentRadioSound.Volume = CurrentRadioVolume end
-    RadioStatusLabel.Text = "🔉 ئاستی دەنگ کزکرا: " .. tostring(CurrentRadioVolume)
-end)
-
-VolUpBtn.MouseButton1Click:Connect(function()
-    CurrentRadioVolume = math.min(10, CurrentRadioVolume + 2)
-    if CurrentRadioSound then CurrentRadioSound.Volume = CurrentRadioVolume end
-    RadioStatusLabel.Text = "🔊 ئاستی دەنگ بەرزکرایەوە: " .. tostring(CurrentRadioVolume)
-end)
-
-SpeedSlowBtn.MouseButton1Click:Connect(function()
-    CurrentRadioSpeed = math.max(0.1, CurrentRadioSpeed - 0.1)
-    if CurrentRadioSound then CurrentRadioSound.PlaybackSpeed = CurrentRadioSpeed end
-    RadioStatusLabel.Text = "🐢 خێرایی خاوکرایەوە: " .. string.format("%.1f", CurrentRadioSpeed) .. "x"
-end)
-
-SpeedResetBtn.MouseButton1Click:Connect(function()
-    CurrentRadioSpeed = 1.0
-    if CurrentRadioSound then CurrentRadioSound.PlaybackSpeed = CurrentRadioSpeed end
-    RadioStatusLabel.Text = "⚡ خێرایی گەڕایەوە بۆ باری ئاسایی (1.0x)"
-end)
-
-SpeedFastBtn.MouseButton1Click:Connect(function()
-    CurrentRadioSpeed = math.min(3.0, CurrentRadioSpeed + 0.1)
-    if CurrentRadioSound then CurrentRadioSound.PlaybackSpeed = CurrentRadioSpeed end
-    RadioStatusLabel.Text = "🚀 خێرایی بەرزکرایەوە: " .. string.format("%.1f", CurrentRadioSpeed) .. "x"
-end)
-
-PlayCustomBtn.MouseButton1Click:Connect(function()
-    local idText = CustomIDBox.Text
-    if idText ~= "" then
-        PlaySongById(idText)
-    end
-end)
-
--- Custom Songs Added
-local SongCodesList = {
-    {name = "پۆنک (Ponk)", id = "77396545462103"},
-    {name = "song553", id = "106617348308957"},
-    {name = "brazil song", id = "80029255793033"},
-    {name = "گۆرانی 4", id = "107145145396784"},
-    {name = "گۆرانی 5", id = "12010813191786"},
-    {name = "گۆرانی 6", id = "122268584750241"},
-    {name = "گۆرانی 7", id = "109627753619575"},
-    {name = "گۆرانی 8", id = "107094208500223"},
-    {name = "گۆرانی 9", id = "85125256349722"},
-    {name = "گۆرانی 10", id = "94281718874647"}
-}
-
-for i, songData in ipairs(SongCodesList) do
-    local SongItemFrame = Instance.new("Frame")
-    SongItemFrame.Parent = RadioHubPage
-    SongItemFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-    SongItemFrame.BackgroundTransparency = 0.5
-    SongItemFrame.Size = UDim2.new(1, -4, 0, 36)
-    
-    local SIFC = Instance.new("UICorner") SIFC.CornerRadius = UDim.new(0, 4) SIFC.Parent = SongItemFrame
-    
-    local CodeLabel = Instance.new("TextLabel")
-    CodeLabel.Parent = SongItemFrame
-    CodeLabel.BackgroundTransparency = 1
-    CodeLabel.Position = UDim2.new(0, 6, 0, 0)
-    CodeLabel.Size = UDim2.new(0.5, 0, 1, 0)
-    CodeLabel.Font = Enum.Font.GothamBold
-    CodeLabel.Text = "🎵 " .. songData.name
-    CodeLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-    CodeLabel.TextSize = 8
-    CodeLabel.TextXAlignment = Enum.TextXAlignment.Left
-    
-    local CopyBtn = Instance.new("TextButton")
-    CopyBtn.Parent = SongItemFrame
-    CopyBtn.BackgroundColor3 = Color3.fromRGB(140, 20, 20)
-    CopyBtn.Position = UDim2.new(0.52, 0, 0.5, -12)
-    CopyBtn.Size = UDim2.new(0.22, 0, 0, 24)
-    CopyBtn.Font = Enum.Font.GothamBold
-    CopyBtn.Text = "کۆپی"
-    CopyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    CopyBtn.TextSize = 8
-    local CBC = Instance.new("UICorner") CBC.CornerRadius = UDim.new(0, 3) CBC.Parent = CopyBtn
-    
-    local PlayBtn = Instance.new("TextButton")
-    PlayBtn.Parent = SongItemFrame
-    PlayBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 80)
-    PlayBtn.Position = UDim2.new(0.76, 0, 0.5, -12)
-    PlayBtn.Size = UDim2.new(0.22, 0, 0, 24)
-    PlayBtn.Font = Enum.Font.GothamBold
-    PlayBtn.Text = "لێدان"
-    PlayBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    PlayBtn.TextSize = 8
-    local PBC = Instance.new("UICorner") PBC.CornerRadius = UDim.new(0, 3) PBC.Parent = PlayBtn
-    
-    CopyBtn.MouseButton1Click:Connect(function()
-        pcall(function() setclipboard(songData.id) end)
-        CodeLabel.Text = "✔ کۆپی کرا!"
-        task.delay(1.5, function()
-            CodeLabel.Text = "🎵 " .. songData.name
-        end)
-    end)
-    
-    PlayBtn.MouseButton1Click:Connect(function()
-        PlaySongById(songData.id)
-    end)
-end
-
--- ANTI TAB COMPONENTS
-local AntiBangFloatingBtn = Instance.new("TextButton")
-AntiBangFloatingBtn.Name = "AntiBangFloatingBtn"
-AntiBangFloatingBtn.Parent = ObitoGui
-AntiBangFloatingBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
-AntiBangFloatingBtn.Position = UDim2.new(0.85, 0, 0.2, 0)
-AntiBangFloatingBtn.Size = UDim2.new(0, 50, 0, 50)
-AntiBangFloatingBtn.Font = Enum.Font.GothamBold
-AntiBangFloatingBtn.Text = "🛡️\nANTI-BANG"
-AntiBangFloatingBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-AntiBangFloatingBtn.TextSize = 8
-AntiBangFloatingBtn.Visible = false
-AntiBangFloatingBtn.Active = true
-AntiBangFloatingBtn.Draggable = true
-
-local AFBCorner = Instance.new("UICorner") AFBCorner.CornerRadius = UDim.new(1, 0) AFBCorner.Parent = AntiBangFloatingBtn
-
-local AntiBangActiveMaster = false
-local originalPosBeforeUnderground = nil
-
-CreateToggleComponent(AntiTabPage, "🛡️ ئەنتی بانگی خێرا (Anti Bang Underground)", function(state)
-    AntiBangActiveMaster = state
-    AntiBangFloatingBtn.Visible = state
-    task.spawn(function()
-        while AntiBangActiveMaster do
-            RunService.RenderStepped:Wait()
-            local char = LocalPlayer.Character
-            if char and char:FindFirstChild("HumanoidRootPart") then
-                local hrp = char.HumanoidRootPart
-                local underAttack = false
-                for _, p in pairs(Players:GetPlayers()) do
-                    if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-                        if (hrp.Position - p.Character.HumanoidRootPart.Position).Magnitude < 4 then
-                            underAttack = true
-                            break
-                        end
-                    end
-                end
-                if underAttack then
-                    if not originalPosBeforeUnderground then originalPosBeforeUnderground = hrp.CFrame end
-                    hrp.CFrame = hrp.CFrame - Vector3.new(0, 50, 0)
-                else
-                    if originalPosBeforeUnderground then originalPosBeforeUnderground = nil end
+local function getDuelOpponent()
+    for _, v in ipairs(LocalPlayer:GetDescendants()) do
+        if v:IsA("ObjectValue") and v.Value then
+            local n = v.Name:lower()
+            if n:find("opponent") or n:find("duel") or n:find("enemy") or n:find("target") then
+                local p = Players:GetPlayerFromCharacter(v.Value.Parent) or Players:GetPlayerFromCharacter(v.Value)
+                if p and p ~= LocalPlayer and p.Character then
+                    local ihrp = p.Character:FindFirstChild("HumanoidRootPart")
+                    if ihrp then return p, ihrp end
                 end
             end
         end
-    end)
-end)
+    end
+    local list = getEnemies()
+    if list[1] then return list[1].player, list[1].hrp end
+end
 
-AntiBangFloatingBtn.MouseButton1Click:Connect(function()
-    pcall(function()
-        local char = LocalPlayer.Character
-        if char and char:FindFirstChild("HumanoidRootPart") then
-            char.HumanoidRootPart.CFrame = char.HumanoidRootPart.CFrame - Vector3.new(0, 60, 0)
-            AntiBangFloatingBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 80)
-            task.wait(2)
-            AntiBangFloatingBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
+local function equipTool(char)
+    local tool = char:FindFirstChildOfClass("Tool")
+    if tool then return tool end
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+    if not backpack then return end
+    local newTool = backpack:FindFirstChildOfClass("Tool")
+    if newTool then
+        pcall(function() char.Humanoid:EquipTool(newTool) end)
+        return newTool
+    end
+end
+
+local function attack(targetChar)
+    local char = getChar()
+    if not char then return end
+
+    local tool = equipTool(char)
+    if tool then
+        pcall(function() tool:Activate() end)
+        for _, ev in ipairs(tool:GetChildren()) do
+            if ev:IsA("RemoteEvent") and ev.Name:lower():find(ATTACK_PATTERN) then
+                pcall(function() ev:FireServer() end)
+                if targetChar then pcall(function() ev:FireServer(targetChar) end) end
+            end
         end
-    end)
+    end
+
+    for _, ev in ipairs(attackRemotes) do
+        pcall(function() ev:FireServer() end)
+        if targetChar then pcall(function() ev:FireServer(targetChar) end) end
+    end
+
+    for _, prompt in ipairs(promptCache) do
+        if prompt.Parent and prompt.Enabled then
+            pcall(function() fireproximityprompt(prompt) end)
+        end
+    end
+end
+
+pcall(function()
+    for _, obj in ipairs(ReplicatedStorage:GetDescendants()) do
+        if obj:IsA("RemoteEvent") and obj.Name:lower():find(ATTACK_PATTERN) then
+            table.insert(attackRemotes, obj)
+        end
+    end
 end)
 
-CreateToggleComponent(AntiTabPage, "💀 ئەنتی مردن (Anti Death / Godmode)", function(state)
-    task.spawn(function()
-        while state do
-            RunService.Heartbeat:Wait()
+task.spawn(function()
+    while task.wait(1.5) do
+        promptCache = {}
+        local _, hrp = getChar()
+        if not hrp then continue end
+        for _, obj in ipairs(game.Workspace:GetDescendants()) do
+            if obj:IsA("ProximityPrompt") then
+                local part = obj.Parent
+                if part and part:IsA("BasePart") and (hrp.Position - part.Position).Magnitude < 20 then
+                    table.insert(promptCache, obj)
+                end
+            end
+        end
+    end
+end)
+
+task.spawn(function()
+    while task.wait(0.4) do
+        local found = false
+        for _, d in ipairs(PlayerGui:GetDescendants()) do
+            if d:IsA("GuiObject") and d.Visible and d.Name:lower():find("duel") then
+                found = true
+                break
+            end
+        end
+        inDuel = found
+    end
+end)
+
+-- ============ AUTO BAT ============
+task.spawn(function()
+    while task.wait(CONFIG.attackDelay) do
+        if not CONFIG.autoBat or CONFIG.autoDuel or CONFIG.rangeAutoWin or CONFIG.spinPaid then continue end
+
+        local char, hrp = getChar()
+        if not char or not hrp then continue end
+
+        local thrp
+        if autoTarget and autoTarget.Parent then
+            local ihrp = autoTarget.Parent:FindFirstChild("HumanoidRootPart")
+            local ihum = autoTarget.Parent:FindFirstChildOfClass("Humanoid")
+            if ihrp and ihum and ihum.Health > 0 and ihrp.Position.Y > -100 then
+                thrp = ihrp
+            end
+        end
+
+        if not thrp then
+            local list = getEnemies()
+            autoTarget = list[1] and list[1].player
+            thrp = list[1] and list[1].hrp
+        end
+        if not thrp then continue end
+
+        if (hrp.Position - thrp.Position).Magnitude > 7 then
+            local dir = hrp.Position - thrp.Position
+            dir = Vector3.new(dir.X, 0, dir.Z)
+            if dir.Magnitude < 0.1 then dir = Vector3.new(0, 0, 1) end
             pcall(function()
-                local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-                if hum and hum.Health <= 5 then hum.Health = hum.MaxHealth end
+                hrp.CFrame = CFrame.lookAt(thrp.Position + dir.Unit * 3.5 + Vector3.new(0, 2.5, 0), thrp.Position)
             end)
         end
-    end)
+
+        attack(thrp.Parent)
+    end
 end)
 
-CreateToggleComponent(AntiTabPage, "🌪️ ئەنتی فڵینگ (Anti Fling)", function(state)
-    task.spawn(function()
-        while state do
-            RunService.Heartbeat:Wait()
-            pcall(function()
-                local char = LocalPlayer.Character
-                if char and char:FindFirstChild("HumanoidRootPart") then
-                    for _, child in pairs(char:GetChildren()) do
-                        if child:IsA("BasePart") then
-                            child.RotVelocity = Vector3.new(0, 0, 0)
-                            child.Velocity = Vector3.new(0, 0, 0)
-                        end
-                    end
-                end
-            end)
+-- ============ SPIN PAID x📸 ============
+task.spawn(function()
+    while task.wait(CONFIG.spinDelay) do
+        if not CONFIG.spinPaid then continue end
+
+        local char, hrp = getChar()
+        if not char or not hrp then return end
+
+        local thrp
+        if inDuel then
+            local _, t = getDuelOpponent()
+            thrp = t
         end
-    end)
+        if not thrp then
+            local list = getEnemies()
+            thrp = list[1] and list[1].hrp
+        end
+        if not thrp then continue end
+
+        hrp.Anchored = true
+        spinAngle += math.rad(CONFIG.spinSpeed)
+
+        -- پشتی زەلامەکە
+        local back = thrp.CFrame * CFrame.new(0, 0, CONFIG.spinRadius)
+        local rel = back.Position - thrp.Position
+        local rotated = CFrame.Angles(0, spinAngle, 0):VectorToWorldSpace(rel)
+        local goal = thrp.Position + rotated + Vector3.new(0, 2.6, 0)
+
+        pcall(function()
+            hrp.CFrame = CFrame.lookAt(goal, thrp.Position)
+        end)
+
+        attack(thrp.Parent)
+    end
 end)
 
--- TRANSLATE TAB
-local TransBoxFrame = Instance.new("Frame")
-TransBoxFrame.Parent = TranslateTabPage
-TransBoxFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-TransBoxFrame.BackgroundTransparency = 0.5
-TransBoxFrame.Size = UDim2.new(1, -4, 0, 160)
-local TBFIC = Instance.new("UICorner") TBFIC.CornerRadius = UDim.new(0, 4) TBFIC.Parent = TransBoxFrame
+-- ============ BAT AURA ============
+task.spawn(function()
+    while task.wait(CONFIG.auraDelay) do
+        if not CONFIG.batAura then continue end
 
-local InputTextBox = Instance.new("TextBox")
-InputTextBox.Parent = TransBoxFrame
-InputTextBox.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
-InputTextBox.Position = UDim2.new(0, 6, 0, 28)
-InputTextBox.Size = UDim2.new(1, -12, 0, 32)
-InputTextBox.Font = Enum.Font.Gotham
-InputTextBox.PlaceholderText = "تێکست بە کوردی بنووسە بۆ ئینگلیزی..."
-InputTextBox.Text = ""
-InputTextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-InputTextBox.TextSize = 10
-local ITBC = Instance.new("UICorner") ITBC.CornerRadius = UDim.new(0, 3) ITBC.Parent = InputTextBox
+        local char, hrp = getChar()
+        if not char or not hrp then continue end
 
-local OutputLabel = Instance.new("TextLabel")
-OutputLabel.Parent = TransBoxFrame
-OutputLabel.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
-OutputLabel.Position = UDim2.new(0, 6, 0, 66)
-OutputLabel.Size = UDim2.new(1, -12, 0, 32)
-OutputLabel.Font = Enum.Font.GothamBold
-OutputLabel.Text = "وەگێڕدراو بۆ ئینگلیزی..."
-OutputLabel.TextColor3 = Color3.fromRGB(255, 60, 60)
-OutputLabel.TextSize = 10
-local OLBC = Instance.new("UICorner") OLBC.CornerRadius = UDim.new(0, 3) OLBC.Parent = OutputLabel
+        local targetChar
+        if inDuel then
+            local p, thrp = getDuelOpponent()
+            if thrp and (hrp.Position - thrp.Position).Magnitude <= CONFIG.auraRange then
+                targetChar = p and p.Character or thrp.Parent
+            end
+        end
 
-local CopyTransBtn = Instance.new("TextButton")
-CopyTransBtn.Parent = TransBoxFrame
-CopyTransBtn.BackgroundColor3 = Color3.fromRGB(180, 20, 20)
-CopyTransBtn.Position = UDim2.new(0, 6, 0, 106)
-CopyTransBtn.Size = UDim2.new(1, -12, 0, 42)
-CopyTransBtn.Font = Enum.Font.GothamBold
-CopyTransBtn.Text = "وەرگێڕان بۆ ئینگلیزی و کۆپیکردن"
-CopyTransBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-CopyTransBtn.TextSize = 10
-local CTBC = Instance.new("UICorner") CTBC.CornerRadius = UDim.new(0, 3) CTBC.Parent = CopyTransBtn
+        if not targetChar then
+            for _, e in ipairs(getEnemies()) do
+                if e.dist <= CONFIG.auraRange then
+                    targetChar = e.player and e.player.Character
+                    break
+                end
+            end
+        end
 
-local function KurdishToEnglish(text)
-    local t = string.lower(text)
-    local dict = {
-        ["سڵاو"] = "Hello",
-        ["چۆنی"] = "How are you",
-        ["باشم"] = "I am fine",
-        ["سپاس"] = "Thank you",
-        ["خوات لەگەڵ"] = "Goodbye",
-        ["تۆ کێیت"] = "Who are you",
-        ["یاری"] = "Game",
-        ["برا"] = "Brother",
-        ["خێرا"] = "Fast",
-        ["وەستە"] = "Stop",
-        ["بەرگری"] = "Defense",
-        ["میدیا"] = "Media"
+        if targetChar then attack(targetChar) end
+    end
+end)
+
+-- ============ RANGE AUTO WIN ============
+task.spawn(function()
+    while task.wait(0.05) do
+        if not CONFIG.rangeAutoWin then continue end
+
+        local char, hrp = getChar()
+        if not char or not hrp then continue end
+
+        local thrp
+        if inDuel then
+            local _, t = getDuelOpponent()
+            thrp = t
+        else
+            local list = getEnemies()
+            thrp = list[1] and list[1].hrp
+        end
+        if not thrp then continue end
+
+        local home = hrp.CFrame
+        hrp.Anchored = true
+
+        local base = thrp.Position
+        local dir = home.Position - base
+        dir = Vector3.new(dir.X, 0, dir.Z)
+        if dir.Magnitude < 0.1 then dir = Vector3.new(0, 0, 1) end
+
+        pcall(function()
+            hrp.CFrame = CFrame.lookAt(base + dir.Unit * 4 + Vector3.new(0, 3, 0), base)
+        end)
+
+        local t0 = os.clock()
+        while os.clock() - t0 < CONFIG.dashHold and CONFIG.rangeAutoWin do
+            attack(thrp.Parent)
+            task.wait(0.04)
+        end
+
+        pcall(function() hrp.CFrame = home end)
+        task.wait(CONFIG.backDelay)
+    end
+end)
+
+-- ============ AUTO DUEL (لە تەنیشت دەمێنێتەوە) ============
+task.spawn(function()
+    while task.wait(CONFIG.duelDelay) do
+        if not CONFIG.autoDuel or CONFIG.rangeAutoWin or CONFIG.spinPaid then continue end
+
+        local char, hrp = getChar()
+        if not char or not hrp then continue end
+
+        local _, thrp = getDuelOpponent()
+        if not thrp then continue end
+
+        hrp.Anchored = true
+
+        local dir = hrp.Position - thrp.Position
+        dir = Vector3.new(dir.X, 0, dir.Z)
+        if dir.Magnitude < 0.1 then dir = Vector3.new(0, 0, 1) end
+
+        pcall(function()
+            hrp.CFrame = CFrame.lookAt(thrp.Position + dir.Unit * 3.6 + Vector3.new(0, 2.5, 0), thrp.Position)
+        end)
+
+        attack(thrp.Parent)
+    end
+end)
+
+-- ============ FPS BOOST ============
+local fpsSaved = nil
+
+local function fpsOn()
+    if fpsSaved then return end
+    fpsSaved = {
+        shadows = Lighting.GlobalShadows,
+        diffuse = Lighting.EnvironmentDiffuseScale,
+        specular = Lighting.EnvironmentSpecularScale,
+        fog = Lighting.FogEnd,
+        effects = {},
+        particles = {},
     }
-    for k, v in pairs(dict) do
-        if string.find(t, k) then
-            return v
+    Lighting.GlobalShadows = false
+    Lighting.EnvironmentDiffuseScale = 0
+    Lighting.EnvironmentSpecularScale = 0
+    Lighting.FogEnd = 320
+    pcall(function() settings().Rendering.QualityLevel = Enum.QualityLevel.Level01 end)
+
+    for _, e in ipairs(Lighting:GetChildren()) do
+        if e:IsA("BlurEffect") or e:IsA("DepthOfFieldEffect")
+            or e:IsA("SunRaysEffect") or e:IsA("BloomEffect") then
+            table.insert(fpsSaved.effects, { obj = e, enabled = e.Enabled })
+            e.Enabled = false
         end
     end
-    return "Translated: " .. text
+    for _, d in ipairs(game.Workspace:GetDescendants()) do
+        if d:IsA("ParticleEmitter") and d.Rate > 12 then
+            table.insert(fpsSaved.particles, { obj = d, rate = d.Rate })
+            d.Rate = 6
+        end
+    end
+    toast("FPS Boost — ON")
 end
 
-CopyTransBtn.MouseButton1Click:Connect(function()
-    local text = InputTextBox.Text
-    if text ~= "" then
-        local translated = KurdishToEnglish(text)
-        OutputLabel.Text = translated
-        pcall(function() setclipboard(translated) end)
+local function fpsOff()
+    if not fpsSaved then return end
+    Lighting.GlobalShadows = fpsSaved.shadows
+    Lighting.EnvironmentDiffuseScale = fpsSaved.diffuse
+    Lighting.EnvironmentSpecularScale = fpsSaved.specular
+    Lighting.FogEnd = fpsSaved.fog
+    for _, e in ipairs(fpsSaved.effects) do
+        if e.obj.Parent then e.obj.Enabled = e.enabled end
     end
-end)
-
--- 💀 بەشی سەر بڕاوەکان (پێشکەوتوو)
-local DuelMainScroll = Instance.new("ScrollingFrame")
-DuelMainScroll.Parent = Duels1v1Page
-DuelMainScroll.BackgroundTransparency = 1
-DuelMainScroll.Size = UDim2.new(1, 0, 1, 0)
-DuelMainScroll.CanvasSize = UDim2.new(0, 0, 3.5, 0)
-DuelMainScroll.ScrollBarThickness = 3
-
-local DMSLayout = Instance.new("UIListLayout")
-DMSLayout.Parent = DuelMainScroll
-DMSLayout.SortOrder = Enum.SortOrder.LayoutOrder
-DMSLayout.Padding = UDim.new(0, 8)
-
-local EliteHeaderBanner = Instance.new("TextLabel")
-EliteHeaderBanner.Parent = DuelMainScroll
-EliteHeaderBanner.BackgroundColor3 = Color3.fromRGB(180, 20, 20)
-EliteHeaderBanner.BackgroundTransparency = 0.3
-EliteHeaderBanner.Size = UDim2.new(1, -4, 0, 32)
-EliteHeaderBanner.Font = Enum.Font.GothamBold
-EliteHeaderBanner.Text = "👑 تۆ باشترینت هەلبژاردوە و باشترینی ساحەکە ئەبی"
-EliteHeaderBanner.TextColor3 = Color3.fromRGB(255, 255, 255)
-EliteHeaderBanner.TextSize = 9
-local EHBC = Instance.new("UICorner") EHBC.CornerRadius = UDim.new(0, 4) EHBC.Parent = EliteHeaderBanner
-
-local ActiveDuelFrame = Instance.new("Frame")
-ActiveDuelFrame.Parent = DuelMainScroll
-ActiveDuelFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-ActiveDuelFrame.BackgroundTransparency = 0.5
-ActiveDuelFrame.Size = UDim2.new(1, -4, 0, 150)
-local ADFC = Instance.new("UICorner") ADFC.CornerRadius = UDim.new(0, 4) ADFC.Parent = ActiveDuelFrame
-
-local MyAvatar = Instance.new("ImageLabel")
-MyAvatar.Parent = ActiveDuelFrame
-MyAvatar.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
-MyAvatar.Position = UDim2.new(0, 15, 0, 25)
-MyAvatar.Size = UDim2.new(0, 45, 0, 45)
-MyAvatar.Image = Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
-local MAC = Instance.new("UICorner") MAC.CornerRadius = UDim.new(1, 0) MAC.Parent = MyAvatar
-
-local VSText = Instance.new("TextLabel")
-VSText.Parent = ActiveDuelFrame VSText.BackgroundTransparency = 1 VSText.Position = UDim2.new(0.5, -25, 0, 35) VSText.Size = UDim2.new(0, 50, 0, 25)
-VSText.Font = Enum.Font.GothamBold VSText.Text = "VS" VSText.TextColor3 = Color3.fromRGB(255, 100, 100) VSText.TextSize = 16
-
-local EnemyAvatar = Instance.new("ImageLabel")
-EnemyAvatar.Parent = ActiveDuelFrame EnemyAvatar.BackgroundColor3 = Color3.fromRGB(40, 40, 50) EnemyAvatar.Position = UDim2.new(1, -60, 0, 25) EnemyAvatar.Size = UDim2.new(0, 45, 0, 45) EnemyAvatar.Image = "rbxassetid://0"
-local EAC = Instance.new("UICorner") EAC.CornerRadius = UDim.new(1, 0) EAC.Parent = EnemyAvatar
-
-local DuelStatusLabel = Instance.new("TextLabel")
-DuelStatusLabel.Parent = ActiveDuelFrame
-DuelStatusLabel.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
-DuelStatusLabel.Position = UDim2.new(0, 8, 0, 82)
-DuelStatusLabel.Size = UDim2.new(1, -16, 0, 55)
-DuelStatusLabel.Font = Enum.Font.Gotham
-DuelStatusLabel.Text = "تۆمارکەری لێفت و هاتنەوەی یاریزانەکان کارایە..."
-DuelStatusLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-DuelStatusLabel.TextSize = 9
-DuelStatusLabel.TextWrapped = true
-local DSLC = Instance.new("UICorner") DSLC.CornerRadius = UDim.new(0, 4) DSLC.Parent = DuelStatusLabel
-
-local HistoryHeader = Instance.new("TextLabel")
-HistoryHeader.Parent = DuelMainScroll
-HistoryHeader.BackgroundTransparency = 1
-HistoryHeader.Size = UDim2.new(1, -4, 0, 25)
-HistoryHeader.Font = Enum.Font.GothamBold
-HistoryHeader.Text = "💀 تۆمارکەری لێفتی نەیارەکان (لیستی سەربڕاوەکان بە وردی):"
-HistoryHeader.TextColor3 = Color3.fromRGB(255, 215, 0)
-HistoryHeader.TextSize = 11
-HistoryHeader.TextXAlignment = Enum.TextXAlignment.Left
-
-local HistoryContainer = Instance.new("Frame")
-HistoryContainer.Parent = DuelMainScroll
-HistoryContainer.BackgroundTransparency = 1
-HistoryContainer.Size = UDim2.new(1, -4, 0, 300)
-
-local HCLayout = Instance.new("UIListLayout")
-HCLayout.Parent = HistoryContainer
-HCLayout.SortOrder = Enum.SortOrder.LayoutOrder
-HCLayout.Padding = UDim.new(0, 5)
-
-local trackedEnemiesData = {}
-
-Players.PlayerRemoving:Connect(function(player)
-    if not trackedEnemiesData[player.UserId] then
-        trackedEnemiesData[player.UserId] = { name = player.Name, leftCount = 0, joinCount = 1 }
+    for _, p in ipairs(fpsSaved.particles) do
+        if p.obj.Parent then p.obj.Rate = p.rate end
     end
-    trackedEnemiesData[player.UserId].leftCount = trackedEnemiesData[player.UserId].leftCount + 1
-    local lCount = trackedEnemiesData[player.UserId].leftCount
-    
-    pcall(function()
-        local HistoryItem = Instance.new("Frame")
-        HistoryItem.Parent = HistoryContainer
-        HistoryItem.BackgroundColor3 = Color3.fromRGB(25, 20, 30)
-        HistoryItem.BackgroundTransparency = 0.3
-        HistoryItem.Size = UDim2.new(1, -4, 0, 48)
-        local HIC = Instance.new("UICorner") HIC.CornerRadius = UDim.new(0, 4) HIC.Parent = HistoryItem
-        
-        local HistThumb = Instance.new("ImageLabel")
-        HistThumb.Parent = HistoryItem
-        HistThumb.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
-        HistThumb.Position = UDim2.new(0, 6, 0.5, -16)
-        HistThumb.Size = UDim2.new(0, 32, 0, 32)
-        HistThumb.Image = Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
-        local HTC = Instance.new("UICorner") HTC.CornerRadius = UDim.new(1, 0) HTC.Parent = HistThumb
-        
-        local HistText = Instance.new("TextLabel")
-        HistText.Parent = HistoryItem
-        HistText.BackgroundTransparency = 1
-        HistText.Position = UDim2.new(0, 46, 0, 0)
-        HistText.Size = UDim2.new(1, -52, 1, 0)
-        HistText.Font = Enum.Font.GothamBold
-        HistText.Text = player.Name .. " ➔ لێفتی کرد! (لێفت ژمارە " .. lCount .. ") لە کات " .. os.date("%H:%M:%S") .. " ❌"
-        HistText.TextColor3 = Color3.fromRGB(255, 90, 90)
-        HistText.TextSize = 9
-        HistText.TextXAlignment = Enum.TextXAlignment.Left
-        
-        HistoryContainer.Size = UDim2.new(1, -4, 0, HCLayout.AbsoluteContentSize.Y + 40)
-        DuelMainScroll.CanvasSize = UDim2.new(0, 0, 0, HCLayout.AbsoluteContentSize.Y + 220)
-    end)
-end)
+    fpsSaved = nil
+    toast("FPS Boost — OFF")
+end
 
-Players.PlayerAdded:Connect(function(player)
-    if trackedEnemiesData[player.UserId] then
-        trackedEnemiesData[player.UserId].joinCount = trackedEnemiesData[player.UserId].joinCount + 1
-        local jCount = trackedEnemiesData[player.UserId].joinCount
-        
-        pcall(function()
-            local HistoryItem = Instance.new("Frame")
-            HistoryItem.Parent = HistoryContainer
-            HistoryItem.BackgroundColor3 = Color3.fromRGB(20, 30, 20)
-            HistoryItem.BackgroundTransparency = 0.3
-            HistoryItem.Size = UDim2.new(1, -4, 0, 48)
-            local HIC = Instance.new("UICorner") HIC.CornerRadius = UDim.new(0, 4) HIC.Parent = HistoryItem
-            
-            local HistThumb = Instance.new("ImageLabel")
-            HistThumb.Parent = HistoryItem
-            HistThumb.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
-            HistThumb.Position = UDim2.new(0, 6, 0.5, -16)
-            HistThumb.Size = UDim2.new(0, 32, 0, 32)
-            HistThumb.Image = Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
-            local HTC = Instance.new("UICorner") HTC.CornerRadius = UDim.new(1, 0) HTC.Parent = HistThumb
-            
-            local HistText = Instance.new("TextLabel")
-            HistText.Parent = HistoryItem
-            HistText.BackgroundTransparency = 1
-            HistText.Position = UDim2.new(0, 46, 0, 0)
-            HistText.Size = UDim2.new(1, -52, 1, 0)
-            HistText.Font = Enum.Font.GothamBold
-            HistText.Text = player.Name .. " ➔ گەڕایەوە ناو یاری! (هاتنەوە ژمارە " .. jCount .. ") لە کات " .. os.date("%H:%M:%S") .. " 🟢"
-            HistText.TextColor3 = Color3.fromRGB(0, 255, 120)
-            HistText.TextSize = 9
-            HistText.TextXAlignment = Enum.TextXAlignment.Left
-            
-            HistoryContainer.Size = UDim2.new(1, -4, 0, HCLayout.AbsoluteContentSize.Y + 40)
-            DuelMainScroll.CanvasSize = UDim2.new(0, 0, 0, HCLayout.AbsoluteContentSize.Y + 220)
-        end)
-    else
-        trackedEnemiesData[player.UserId] = { name = player.Name, leftCount = 0, joinCount = 1 }
+-- ============ CODE REDEEMER ============
+local function inMyGui(obj)
+    local sg = obj:FindFirstAncestorOfClass("ScreenGui")
+    return sg and (sg.Name == "obeto_dex" or sg.Name == "obito_splash" or sg.Name == "obito_key")
+end
+
+local function findCodeBox()
+    local fallback
+    for _, d in ipairs(PlayerGui:GetDescendants()) do
+        if d:IsA("TextBox") and d.Visible and d.AbsoluteSize.Magnitude > 0 and not inMyGui(d) then
+            local ph = (d.PlaceholderText or ""):lower()
+            if ph:find("code") or d.Name:lower():find("code") then return d end
+            fallback = fallback or d
+        end
     end
-end)
+    return fallback
+end
 
--- TROLL TAB (Safe Protected Execution without Target Dependency)
-local function setSafePlatform(state)
-    pcall(function()
-        local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-        if hum then hum.PlatformStand = state end
+local function findSubmitButton(box)
+    for _, d in ipairs(PlayerGui:GetDescendants()) do
+        if d:IsA("TextButton") and d.Visible and d.Active and not inMyGui(d) then
+            local t = d.Text:lower()
+            if t:find("redeem") or t:find("submit") or t:find("claim")
+                or t:find("enter") or t:find("confirm") then
+                local dx = math.abs(d.AbsolutePosition.X - box.AbsolutePosition.X)
+                local dy = math.abs(d.AbsolutePosition.Y - box.AbsolutePosition.Y)
+                if dx < 360 and dy < 200 then return d end
+            end
+        end
+    end
+end
+
+local function openCodePanel()
+    for _, d in ipairs(PlayerGui:GetDescendants()) do
+        if d:IsA("TextButton") and d.Visible and d.Active and not inMyGui(d) then
+            local t = d.Text:lower()
+            if t == "codes" or t == "code" or t:find("redeem code") or t:find("codes") then
+                if typeof(firesignal) == "function" then pcall(firesignal, d.MouseButton1Click) end
+                return true
+            end
+        end
+    end
+    return false
+end
+
+local function tryRedeem(code)
+    code = tostring(code):gsub("%s", "")
+    if code == "" then return end
+    if submitted[code] and os.clock() - submitted[code] < 60 then return end
+    submitted[code] = os.clock()
+
+    task.spawn(function()
+        local box = findCodeBox()
+        if not box then
+            openCodePanel()
+            task.wait(0.25)
+            box = findCodeBox()
+        end
+        if not box then
+            status("سندوقی کۆد نەدۆزرایەوە")
+            return
+        end
+
+        pcall(function() box:CaptureFocus() end)
+        box.Text = code
+        task.wait(0.01)
+        pcall(function() box:ReleaseFocus(true) end)
+
+        local btn = findSubmitButton(box)
+        if btn and typeof(firesignal) == "function" then
+            pcall(firesignal, btn.MouseButton1Click)
+        end
+        status("نێردرا: " .. code)
     end)
 end
 
--- Helper to find any available random player for Troll features if no target is clicked
-local function GetRandomTarget()
-    local players = Players:GetPlayers()
-    for _, p in pairs(players) do
-        if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-            return p
-        end
-    end
-    return nil
+local function markTrusted(p)
+    if not p or trusted[p.UserId] then return end
+    trusted[p.UserId] = true
+    toast("ئەدمین تۆمارکرا: " .. p.DisplayName)
 end
 
-local R6SitBangActive = false
-CreateToggleComponent(MainTabPage, "💺 R6 دانیشتن و تەکان بۆ دەم (Ultra Fast)", function(state)
-    R6SitBangActive = state
-    task.spawn(function()
-        while R6SitBangActive do
-            RunService.RenderStepped:Wait()
-            local target = SelectedTarget or GetRandomTarget()
-            if target and target.Character and target.Character:FindFirstChild("Head") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-                if hum then hum.Sit = true end
-                local speed = tick() * 120
-                local thrust = math.sin(speed) * 0.5
-                LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.Head.CFrame * CFrame.new(0, 0.15, -0.6 + thrust) * CFrame.Angles(0, math.pi, 0)
+local function inDarkFrame(label)
+    local a = label.Parent
+    local depth = 0
+    while a and depth < 5 do
+        if a:IsA("GuiObject") then
+            local c = a.BackgroundColor3
+            if a.BackgroundTransparency < 0.5 and (c.R + c.G + c.B) / 3 < 0.45 then
+                return true
             end
         end
-        setSafePlatform(false)
-        local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-        if hum then hum.Sit = false end
-    end)
-end)
+        a = a.Parent
+        depth += 1
+    end
+    return false
+end
 
-local HyperBangActive = false
-CreateToggleComponent(MainTabPage, "⚡ بانگی هایپەری زۆر خێرا (Hyper Bang)", function(state)
-    HyperBangActive = state
-    task.spawn(function()
-        while HyperBangActive do
-            RunService.RenderStepped:Wait()
-            local target = SelectedTarget or GetRandomTarget()
-            if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                setSafePlatform(true)
-                local hOffset = math.sin(tick() * 140) * 0.9
-                LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 0.5 + hOffset) * CFrame.Angles(math.rad(30), 0, 0)
-            end
-        end
-        setSafePlatform(false)
-    end)
-end)
+local function nearCodeFrame(label)
+    local a = label.Parent
+    local depth = 0
+    while a and depth < 5 do
+        if a.Name:lower():find("code") then return true end
+        if a:IsA("TextLabel") and a.Text:lower():find("code") then return true end
+        a = a.Parent
+        depth += 1
+    end
+    return false
+end
 
-local PrimeBangActive = false
-CreateToggleComponent(MainTabPage, "🔥 بانگی ئۆبیتۆ پرایم (Obito Prime Bang)", function(state)
-    PrimeBangActive = state
-    task.spawn(function()
-        while PrimeBangActive do
-            task.wait(0.002)
-            local target = SelectedTarget or GetRandomTarget()
-            if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                setSafePlatform(true)
-                local off = math.abs(math.sin(tick() * 55)) * 1.3
-                LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 0.5 + off) * CFrame.Angles(math.rad(20), 0, 0)
-            end
-        end
-        setSafePlatform(false)
-    end)
-end)
+local function scanLabels(list, now)
+    for _, d in ipairs(list) do
+        if d.Parent and d.Visible and d.Text ~= "" and not inMyGui(d) then
+            local t = d.Text:gsub("%s", "")
+            if #t >= 4 and #t <= 24 and t:match("^[%w]+$") then
+                local c = d.TextColor3
+                local green = c.G > 0.4 and c.G > c.R + 0.05 and c.G > c.B + 0.05
+                local low = t:lower()
 
-local MouthKissActive = false
-CreateToggleComponent(MainTabPage, "💋 ماچی ناودەم (Mouth Kiss Attack)", function(state)
-    MouthKissActive = state
-    task.spawn(function()
-        while MouthKissActive do
-            task.wait(0.002)
-            local target = SelectedTarget or GetRandomTarget()
-            if target and target.Character and target.Character:FindFirstChild("Head") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Head") then
-                LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.Head.CFrame * CFrame.new(0, 0, -0.6) * CFrame.Angles(0, math.pi, 0)
-            end
-        end
-    end)
-end)
-
-local BangBottomActive = false
-CreateToggleComponent(MainTabPage, "🍑 بانگی ژێرەوە و پشت (Bottom/Back Bang)", function(state)
-    BangBottomActive = state
-    task.spawn(function()
-        while BangBottomActive do
-            task.wait(0.002)
-            local target = SelectedTarget or GetRandomTarget()
-            if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                setSafePlatform(true)
-                local off = math.sin(tick() * 65) * 1.2
-                LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(0, -0.1, 0.7 + off) * CFrame.Angles(0, 0, 0)
-            end
-        end
-        setSafePlatform(false)
-    end)
-end)
-
-local UltraFastOrbitActive = false
-CreateToggleComponent(MainTabPage, "🌪️ سووڕانەوە و بانگی خێرا (Ultra Orbit Bang)", function(state)
-    UltraFastOrbitActive = state
-    task.spawn(function()
-        while UltraFastOrbitActive do
-            RunService.RenderStepped:Wait()
-            local target = SelectedTarget or GetRandomTarget()
-            if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                setSafePlatform(true)
-                local angle = tick() * 45
-                local x = math.cos(angle) * 2.5
-                local z = math.sin(angle) * 2.5
-                local th = math.sin(tick() * 110) * 0.4
-                LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(x, th, z) * CFrame.Angles(0, -angle, 0)
-            end
-        end
-        setSafePlatform(false)
-    end)
-end)
-
-local MegaSpazBangActive = false
-CreateToggleComponent(MainTabPage, "💥 بانگی شێتی خێرای بێوەستان (Mega Spaz Bang)", function(state)
-    MegaSpazBangActive = state
-    task.spawn(function()
-        while MegaSpazBangActive do
-            RunService.RenderStepped:Wait()
-            local target = SelectedTarget or GetRandomTarget()
-            if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                setSafePlatform(true)
-                local rx = math.random(-200, 200) / 100
-                local rz = math.random(-200, 200) / 100
-                LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(rx, 0.2, rz) * CFrame.Angles(math.random(-5,5), math.random(-5,5), 0)
-            end
-        end
-        setSafePlatform(false)
-    end)
-end)
-
-local VerticalRocketBangActive = false
-CreateToggleComponent(MainTabPage, "🚀 بانگی مووشەکی بەرەو ئاسمان (Vertical Rocket Bang)", function(state)
-    VerticalRocketBangActive = state
-    task.spawn(function()
-        while VerticalRocketBangActive do
-            RunService.RenderStepped:Wait()
-            local target = SelectedTarget or GetRandomTarget()
-            if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                setSafePlatform(true)
-                local upOffset = math.sin(tick() * 90) * 2.5
-                LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(0, upOffset, 0.4) * CFrame.Angles(math.rad(90), 0, 0)
-            end
-        end
-        setSafePlatform(false)
-    end)
-end)
-
-local EarthquakeBangActive = false
-CreateToggleComponent(MainTabPage, "🌋 بانگی بوومەلەرزە (Earthquake Shake Bang)", function(state)
-    EarthquakeBangActive = state
-    task.spawn(function()
-        while EarthquakeBangActive do
-            task.wait(0.01)
-            local target = SelectedTarget or GetRandomTarget()
-            if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                setSafePlatform(true)
-                local qx = (math.random() - 0.5) * 1.5
-                local qz = (math.random() - 0.5) * 1.5
-                LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(qx, 0, 0.6 + qz) * CFrame.Angles(0, 0, 0)
-            end
-        end
-        setSafePlatform(false)
-    end)
-end)
-
-local SmoothTrollBangActive = false
-CreateToggleComponent(MainTabPage, "🛡️ بانگی پارێزراوی نەرم (Smooth Safe Troll)", function(state)
-    SmoothTrollBangActive = state
-    task.spawn(function()
-        while SmoothTrollBangActive do
-            task.wait(0.003)
-            local target = SelectedTarget or GetRandomTarget()
-            if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                local smoothOffset = math.sin(tick() * 25) * 0.8
-                LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 1.2 + smoothOffset)
-            end
-        end
-    end)
-end)
-
-local BehindTeleportBangActive = false
-CreateToggleComponent(MainTabPage, "👻 بانگی پشتەوەی خێرا (Behind Teleport Bang)", function(state)
-    BehindTeleportBangActive = state
-    task.spawn(function()
-        while BehindTeleportBangActive do
-            task.wait(0.1)
-            local target = SelectedTarget or GetRandomTarget()
-            if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 2.5) * CFrame.Angles(0, math.pi, 0)
-            end
-        end
-    end)
-end)
-
-local Spin360BangActive = false
-CreateToggleComponent(MainTabPage, "🔄 بانگی سووڕانەوەی ٣٦٠ پلە (Spin 360 Bang)", function(state)
-    Spin360BangActive = state
-    task.spawn(function()
-        while Spin360BangActive do
-            RunService.RenderStepped:Wait()
-            local target = SelectedTarget or GetRandomTarget()
-            if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                setSafePlatform(true)
-                local rotAngle = tick() * 20
-                LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 1) * CFrame.Angles(0, rotAngle, 0)
-            end
-        end
-        setSafePlatform(false)
-    end)
-end)
-
--- SAFETY TAB
-CreateToggleComponent(SafetyTabPage, "پاراستنی تەواو (Anti-Ban/Fling)", function(state)
-    if state then
-        pcall(function()
-            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                for _, v in pairs(LocalPlayer.Character:GetDescendants()) do
-                    if v:IsA("BasePart") then v.CustomPhysicalProperties = PhysicalProperties.new(100, 0, 0, 100, 100) end
+                if not BLOCK[low] and ((green and inDarkFrame(d)) or nearCodeFrame(d)) then
+                    if not seenBoard[low] or now - seenBoard[low] > 45 then
+                        seenBoard[low] = now
+                        tryRedeem(t)
+                    end
                 end
             end
-        end)
+        end
     end
-end)
+end
 
--- PLAYERS TAB
-CreateToggleComponent(PlayersTabPage, "ESP Players", function(state)
-    for _, p in pairs(Players:GetPlayers()) do
-        if p ~= LocalPlayer and p.Character then
-            if state then
-                local hl = Instance.new("Highlight")
-                hl.Name = "ObitoESP"
-                hl.Adornee = p.Character
-                hl.FillColor = Color3.fromRGB(255, 0, 0)
-                hl.Parent = p.Character
-            else
-                if p.Character:FindFirstChild("ObitoESP") then p.Character.ObitoESP:Destroy() end
+local function refreshBoards()
+    local list = {}
+    for _, gui in ipairs(game.Workspace:GetDescendants()) do
+        if gui:IsA("SurfaceGui") or gui:IsA("BillboardGui") then
+            for _, d in ipairs(gui:GetDescendants()) do
+                if d:IsA("TextLabel") then table.insert(list, d) end
             end
         end
     end
-end)
+    boardLabels = list
+end
 
-local NoclipEnabled = false
-RunService.Stepped:Connect(function()
-    if NoclipEnabled and LocalPlayer.Character then
-        for _, part in pairs(LocalPlayer.Character:GetDescendants()) do
-            if part:IsA("BasePart") then part.CanCollide = false end
-        end
-    end
-end)
-CreateToggleComponent(PlayersTabPage, "Noclip", function(state) NoclipEnabled = state end)
-
-local InfJumpEnabled = false
-game:GetService("UserInputService").JumpRequest:Connect(function()
-    if InfJumpEnabled then
-        pcall(function()
-            local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-            if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
-        end)
-    end
-end)
-CreateToggleComponent(PlayersTabPage, "🚀 بازدانی بێسنوور (Inf Jump)", function(state) InfJumpEnabled = state end)
-
--- Floating Toggle Button (Square Design with Custom Image ID)
-local ToggleButton = Instance.new("ImageButton")
-ToggleButton.Parent = ObitoGui
-ToggleButton.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
-ToggleButton.BackgroundTransparency = 0.3
-ToggleButton.Position = UDim2.new(0, 10, 0.4, 0)
-ToggleButton.Size = UDim2.new(0, 45, 0, 45)
-ToggleButton.Image = "rbxassetid://71011897552461"
-ToggleButton.Active = true
-ToggleButton.Draggable = true
-
-local TBCorner = Instance.new("UICorner")
-TBCorner.CornerRadius = UDim.new(0, 8)
-TBCorner.Parent = ToggleButton
-
-local visible = true
-ToggleButton.MouseButton1Click:Connect(function()
-    visible = not visible
-    MainFrame.Visible = visible
-end)
--- Obito Hub - Custom Target Selection Tool (Click Tool)
-local Tool = Instance.new("Tool")
-Tool.Name = "Obito Target Tool"
-Tool.RequiresHandle = false
-Tool.Parent = LocalPlayer.Backpack
-
--- بۆ دڵنیابوون لەوەی ئەگەر مردیش ملهوڕ نەبێت و بگەڕێتەوە جانتا
-LocalPlayer.CharacterAdded:Connect(function(newChar)
+task.spawn(function()
     task.wait(1)
-    if not LocalPlayer.Backpack:FindFirstChild("Obito Target Tool") and not newChar:FindFirstChild("Obito Target Tool") then
-        Tool:Clone().Parent = LocalPlayer.Backpack
+    pcall(refreshBoards)
+    while task.wait(CONFIG.refreshDelay) do
+        pcall(refreshBoards)
     end
 end)
 
-Tool.Activated:Connect(function()
-    local mouse = LocalPlayer:GetMouse()
-    if mouse.Target and mouse.Target.Parent:FindFirstChild("Humanoid") then
-        local foundPlayer = Players:GetPlayerFromCharacter(mouse.Target.Parent)
-        if foundPlayer and foundPlayer ~= LocalPlayer then
-            -- لێرەدا دەبێتە ئامانجی سەرەکی سکریپتەکە
-            SelectedTarget = foundPlayer
-            
-            -- ئەگەر وێنەی تارجێت لە تۆپبارەکە هەبێت، دەگۆڕێت
-            pcall(function()
-                TargetImage.Image = Players:GetUserThumbnailAsync(SelectedTarget.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
-            end)
-            
-            -- نیشاندانی ئاگادارییەکی خێرا (Notification)
-            pcall(function()
-                NotifyText.Text = "🎯 ئامانج هەڵبژێردرا: " .. foundPlayer.Name
-                NotifyFrame.Visible = true
-                task.delay(2, function()
-                    NotifyFrame.Visible = false
-                end)
-            end)
+local function scanBoards()
+    if not CONFIG.boardReader or not CONFIG.codeRedeemer then return end
+    local now = os.clock()
+
+    scanLabels(boardLabels, now)
+
+    local guiLabels = {}
+    for _, d in ipairs(PlayerGui:GetDescendants()) do
+        if d:IsA("TextLabel") and not inMyGui(d) then
+            table.insert(guiLabels, d)
+        end
+    end
+    scanLabels(guiLabels, now)
+end
+
+task.spawn(function()
+    while task.wait(CONFIG.boardDelay) do
+        pcall(scanBoards)
+    end
+end)
+
+local function handleChat(player, text)
+    if not CONFIG.codeRedeemer then return end
+    if player == LocalPlayer then return end
+    if type(text) ~= "string" then return end
+
+    local now = os.clock()
+    if text == lastChat and now - lastChatAt < 0.25 then return end
+    lastChat, lastChatAt = text, now
+
+    local lower = text:lower()
+    local rest, hasPrefix = text, false
+
+    for _, p in ipairs(CODE_PREFIXES) do
+        local s, e = lower:find(p, 1, true)
+        if s then
+            rest = text:sub(e + 1)
+            hasPrefix = true
+            break
+        end
+    end
+
+    if hasPrefix then
+        markTrusted(player)
+    elseif not trusted[player.UserId] then
+        return
+    end
+
+    local cleaned = rest:gsub("^[%s%-_:=>]+", "")
+    local part = cleaned:gsub("[^%w]", "")
+    if #part < 2 or #part > 24 then return end
+    if BLOCK[part:lower()] then return end
+
+    if not hasPrefix then
+        local words = 0
+        for _ in cleaned:gmatch("%S+") do words += 1 end
+        if words > 1 or #part > 12 then return end
+        if now - lastCodeAt > CONFIG.codeWindow then return end
+    end
+
+    if hasPrefix and now - lastCodeAt > CONFIG.codeWindow then codeBuffer = "" end
+    codeBuffer = hasPrefix and part or (codeBuffer .. part)
+    if #codeBuffer > 24 then codeBuffer = codeBuffer:sub(1, 24) end
+    lastCodeAt = now
+
+    if CodeLbl then CodeLbl.Text = codeBuffer end
+    tryRedeem(codeBuffer)
+end
+
+pcall(function()
+    TextChatService.MessageReceived:Connect(function(msg)
+        local plr = msg.TextSource and Players:GetPlayerByUserId(msg.TextSource.UserId)
+        handleChat(plr, msg.Text)
+    end)
+end)
+
+local function hookPlayer(p)
+    local n = (p.Name .. " " .. p.DisplayName):lower()
+    for _, kw in ipairs(ADMIN_KEYWORDS) do
+        if n:find(kw) then
+            markTrusted(p)
+            break
+        end
+    end
+    pcall(function() p.Chatted:Connect(function(text) handleChat(p, text) end) end)
+end
+for _, p in ipairs(Players:GetPlayers()) do hookPlayer(p) end
+Players.PlayerAdded:Connect(hookPlayer)
+
+-- ================= SPLASH =================
+local splash = Instance.new("ScreenGui")
+splash.Name = "obito_splash"
+splash.IgnoreGuiInset = true
+splash.DisplayOrder = 999
+splash.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+splash.Parent = PlayerGui
+
+local veil = Instance.new("Frame")
+veil.Size = UDim2.fromScale(1, 1)
+veil.BackgroundColor3 = Color3.fromRGB(10, 7, 18)
+veil.BackgroundTransparency = 1
+veil.BorderSizePixel = 0
+veil.ZIndex = 1
+veil.Parent = splash
+
+local veilGrad = Instance.new("UIGradient")
+veilGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(26, 13, 50)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(8, 6, 14)),
+})
+veilGrad.Rotation = 90
+veilGrad.Parent = veil
+
+local splashCard = Instance.new("Frame")
+splashCard.Size = UDim2.fromOffset(320, 210)
+splashCard.Position = UDim2.new(0.5, -160, 0.5, -105)
+splashCard.BackgroundTransparency = 1
+splashCard.ZIndex = 2
+splashCard.Parent = splash
+
+local glow = Instance.new("Frame")
+glow.Size = UDim2.fromOffset(150, 150)
+glow.AnchorPoint = Vector2.new(0.5, 0.5)
+glow.Position = UDim2.new(0.5, 0, 0, 62)
+glow.BackgroundColor3 = Color3.fromRGB(120, 70, 230)
+glow.BackgroundTransparency = 0.75
+glow.BorderSizePixel = 0
+glow.ZIndex = 2
+glow.Parent = splashCard
+
+local glowC = Instance.new("UICorner")
+glowC.CornerRadius = UDim.new(1, 0)
+glowC.Parent = glow
+
+local badge = Instance.new("Frame")
+badge.Size = UDim2.fromOffset(96, 96)
+badge.AnchorPoint = Vector2.new(0.5, 0.5)
+badge.Position = UDim2.new(0.5, 0, 0, 62)
+badge.BackgroundColor3 = Color3.fromRGB(40, 20, 80)
+badge.BorderSizePixel = 0
+badge.ZIndex = 3
+badge.Parent = splashCard
+
+local badgeGrad = Instance.new("UIGradient")
+badgeGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(180, 110, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(48, 22, 96)),
+})
+badgeGrad.Rotation = 45
+badgeGrad.Parent = badge
+
+local badgeC = Instance.new("UICorner")
+badgeC.CornerRadius = UDim.new(1, 0)
+badgeC.Parent = badge
+
+local badgeStroke = Instance.new("UIStroke")
+badgeStroke.Color = Color3.fromRGB(210, 175, 255)
+badgeStroke.Thickness = 2
+badgeStroke.Parent = badge
+
+local badgeTxt = Instance.new("TextLabel")
+badgeTxt.Size = UDim2.fromScale(1, 1)
+badgeTxt.BackgroundTransparency = 1
+badgeTxt.Font = Enum.Font.GothamBlack
+badgeTxt.TextSize = 32
+badgeTxt.TextColor3 = Color3.fromRGB(255, 255, 255)
+badgeTxt.Text = "OD"
+badgeTxt.ZIndex = 4
+badgeTxt.Parent = badge
+
+local welcome = Instance.new("TextLabel")
+welcome.Size = UDim2.new(1, 0, 0, 34)
+welcome.Position = UDim2.new(0, 0, 0, 118)
+welcome.BackgroundTransparency = 1
+welcome.Font = Enum.Font.GothamBlack
+welcome.TextSize = 22
+welcome.TextColor3 = Color3.fromRGB(255, 255, 255)
+welcome.Text = "Welcome to obito dev"
+welcome.ZIndex = 3
+welcome.Parent = splashCard
+
+local welcomeGrad = Instance.new("UIGradient")
+welcomeGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 150, 255)),
+})
+welcomeGrad.Parent = welcome
+
+local splashSub = Instance.new("TextLabel")
+splashSub.Size = UDim2.new(1, 0, 0, 20)
+splashSub.Position = UDim2.new(0, 0, 0, 150)
+splashSub.BackgroundTransparency = 1
+splashSub.Font = Enum.Font.GothamMedium
+splashSub.TextSize = 12
+splashSub.TextColor3 = Color3.fromRGB(190, 175, 220)
+splashSub.Text = "obeto dex  •  SAB RNG"
+splashSub.ZIndex = 3
+splashSub.Parent = splashCard
+
+local barBg = Instance.new("Frame")
+barBg.Size = UDim2.fromOffset(190, 4)
+barBg.Position = UDim2.new(0.5, -95, 0, 178)
+barBg.BackgroundColor3 = Color3.fromRGB(55, 45, 78)
+barBg.BorderSizePixel = 0
+barBg.ZIndex = 3
+barBg.Parent = splashCard
+
+local barBgC = Instance.new("UICorner")
+barBgC.CornerRadius = UDim.new(1, 0)
+barBgC.Parent = barBg
+
+local barFill = Instance.new("Frame")
+barFill.Size = UDim2.fromScale(0, 1)
+barFill.BackgroundColor3 = Color3.fromRGB(170, 105, 255)
+barFill.BorderSizePixel = 0
+barFill.ZIndex = 4
+barFill.Parent = barBg
+
+local barFillC = Instance.new("UICorner")
+barFillC.CornerRadius = UDim.new(1, 0)
+barFillC.Parent = barFill
+
+local cardScale = Instance.new("UIScale")
+cardScale.Scale = 0.82
+cardScale.Parent = splashCard
+
+local function fadeSplashOut()
+    local t = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    for _, d in ipairs(splash:GetDescendants()) do
+        if d:IsA("Frame") or d:IsA("TextLabel") then
+            TweenService:Create(d, t, { BackgroundTransparency = 1 }):Play()
+        end
+        if d:IsA("TextLabel") then
+            TweenService:Create(d, t, { TextTransparency = 1 }):Play()
+        end
+        if d:IsA("UIStroke") then
+            TweenService:Create(d, t, { Transparency = 1 }):Play()
+        end
+    end
+    TweenService:Create(veil, t, { BackgroundTransparency = 1 }):Play()
+    TweenService:Create(cardScale, TweenInfo.new(0.5), { Scale = 0.94 }):Play()
+end
+
+task.spawn(function()
+    local inTween = TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    TweenService:Create(veil, inTween, { BackgroundTransparency = 0.05 }):Play()
+    TweenService:Create(cardScale, TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+    TweenService:Create(barFill, TweenInfo.new(2.3, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(1, 1) }):Play()
+
+    task.wait(2.35)
+    fadeSplashOut()
+    task.wait(0.6)
+    splash:Destroy()
+end)
+-- ==========================================
+
+-- ================= GUI =================
+local gui = Instance.new("ScreenGui")
+gui.Name = "obeto_dex"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = PlayerGui
+
+local hud = Instance.new("Frame")
+hud.Size = UDim2.new(1, 0, 0, 20)
+hud.Position = UDim2.fromOffset(0, 0)
+hud.BackgroundColor3 = Color3.fromRGB(10, 8, 16)
+hud.BackgroundTransparency = 0.4
+hud.BorderSizePixel = 0
+hud.ZIndex = 5
+hud.Parent = gui
+
+local hudTxt = Instance.new("TextLabel")
+hudTxt.Size = UDim2.fromScale(1, 1)
+hudTxt.BackgroundTransparency = 1
+hudTxt.Font = Enum.Font.GothamBold
+hudTxt.TextSize = 12
+hudTxt.TextColor3 = Color3.fromRGB(200, 200, 215)
+hudTxt.Text = "FPS —  •  PING —"
+hudTxt.ZIndex = 6
+hudTxt.Parent = hud
+
+local frames = 0
+RunService.RenderStepped:Connect(function()
+    frames += 1
+end)
+
+task.spawn(function()
+    while true do
+        task.wait(0.5)
+        local fps = math.floor(frames / 0.5 + 0.5)
+        frames = 0
+
+        local ping = 0
+        pcall(function()
+            ping = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue())
+        end)
+
+        hudTxt.Text = ("FPS %d  •  PING %d ms"):format(fps, ping)
+        hudTxt.TextColor3 = fps >= 45 and Color3.fromRGB(130, 220, 150)
+            or (fps >= 25 and Color3.fromRGB(230, 205, 110) or Color3.fromRGB(235, 120, 120))
+    end
+end)
+
+local openBtn = Instance.new("TextButton")
+openBtn.Size = UDim2.fromOffset(62, 62)
+openBtn.Position = UDim2.new(0, 24, 0.5, -31)
+openBtn.BackgroundColor3 = Color3.fromRGB(28, 20, 45)
+openBtn.Text = "OD"
+openBtn.Font = Enum.Font.GothamBlack
+openBtn.TextSize = 20
+openBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+openBtn.AutoButtonColor = false
+openBtn.Parent = gui
+
+local og = Instance.new("UIGradient")
+og.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(165, 100, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(36, 16, 76)),
+})
+og.Rotation = 45
+og.Parent = openBtn
+
+local oc = Instance.new("UICorner")
+oc.CornerRadius = UDim.new(1, 0)
+oc.Parent = openBtn
+
+local ost = Instance.new("UIStroke")
+ost.Color = Color3.fromRGB(200, 160, 255)
+ost.Thickness = 2
+ost.Transparency = 0.25
+ost.Parent = openBtn
+
+local menu = Instance.new("Frame")
+menu.Size = UDim2.fromOffset(420, 366)
+menu.Position = UDim2.new(0.5, -210, 0.5, -183)
+menu.BackgroundColor3 = Color3.fromRGB(16, 14, 23)
+menu.BorderSizePixel = 0
+menu.Visible = false
+menu.Parent = gui
+
+local mc = Instance.new("UICorner")
+mc.CornerRadius = UDim.new(0, 16)
+mc.Parent = menu
+
+local mst = Instance.new("UIStroke")
+mst.Color = Color3.fromRGB(125, 92, 205)
+mst.Thickness = 1.5
+mst.Transparency = 0.3
+mst.Parent = menu
+
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 58)
+header.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+header.BackgroundTransparency = 1
+header.Parent = menu
+
+local hg = Instance.new("UIGradient")
+hg.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(132, 64, 245)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 16, 74)),
+})
+hg.Rotation = 15
+hg.Parent = header
+
+local hcm = Instance.new("Frame")
+hcm.Size = UDim2.fromScale(1, 1)
+hcm.BackgroundTransparency = 1
+hcm.Parent = header
+
+local hcc = Instance.new("UICorner")
+hcc.CornerRadius = UDim.new(0, 16)
+hcc.Parent = hcm
+
+local titleLbl = Instance.new("TextLabel")
+titleLbl.Size = UDim2.new(1, -70, 0, 24)
+titleLbl.Position = UDim2.fromOffset(18, 10)
+titleLbl.BackgroundTransparency = 1
+titleLbl.Font = Enum.Font.GothamBlack
+titleLbl.TextSize = 20
+titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+titleLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLbl.Text = "obito dev"
+titleLbl.Parent = header
+
+local subLbl = Instance.new("TextLabel")
+subLbl.Size = UDim2.new(1, -70, 0, 16)
+subLbl.Position = UDim2.fromOffset(18, 34)
+subLbl.BackgroundTransparency = 1
+subLbl.Font = Enum.Font.GothamMedium
+subLbl.TextSize = 11
+subLbl.TextXAlignment = Enum.TextXAlignment.Left
+subLbl.TextColor3 = Color3.fromRGB(216, 202, 255)
+subLbl.Text = "obeto dex  •  SAB RNG  •  v6.1"
+subLbl.Parent = header
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.fromOffset(32, 32)
+closeBtn.Position = UDim2.new(1, -44, 0, 13)
+closeBtn.BackgroundColor3 = Color3.fromRGB(40, 30, 60)
+closeBtn.Text = "X"
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 14
+closeBtn.TextColor3 = Color3.fromRGB(240, 235, 255)
+closeBtn.AutoButtonColor = false
+closeBtn.Parent = menu
+
+local clc = Instance.new("UICorner")
+clc.CornerRadius = UDim.new(1, 0)
+clc.Parent = closeBtn
+
+local function makeCard(text, desc, key, xPos, yPos, onChange)
+    local card = Instance.new("Frame")
+    card.Size = UDim2.fromOffset(128, 58)
+    card.Position = UDim2.fromOffset(xPos, yPos)
+    card.BackgroundColor3 = Color3.fromRGB(25, 22, 34)
+    card.BorderSizePixel = 0
+    card.Parent = menu
+
+    local cc = Instance.new("UICorner")
+    cc.CornerRadius = UDim.new(0, 12)
+    cc.Parent = card
+
+    local cs = Instance.new("UIStroke")
+    cs.Color = CONFIG[key] and Color3.fromRGB(122, 70, 210) or Color3.fromRGB(58, 48, 82)
+    cs.Thickness = 1
+    cs.Parent = card
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -58, 0, 16)
+    lbl.Position = UDim2.fromOffset(10, 7)
+    lbl.BackgroundTransparency = 1
+    lbl.Font = Enum.Font.GothamBold
+    lbl.TextSize = 12
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.TextColor3 = Color3.fromRGB(245, 242, 255)
+    lbl.Text = text
+    lbl.Parent = card
+
+    local dsc = Instance.new("TextLabel")
+    dsc.Size = UDim2.new(1, -20, 0, 24)
+    dsc.Position = UDim2.fromOffset(10, 24)
+    dsc.BackgroundTransparency = 1
+    dsc.Font = Enum.Font.Gotham
+    dsc.TextSize = 9
+    dsc.TextWrapped = true
+    dsc.TextXAlignment = Enum.TextXAlignment.Left
+    dsc.TextYAlignment = Enum.TextYAlignment.Top
+    dsc.TextColor3 = Color3.fromRGB(142, 134, 162)
+    dsc.Text = desc
+    dsc.Parent = card
+
+    local track = Instance.new("Frame")
+    track.Size = UDim2.fromOffset(38, 20)
+    track.Position = UDim2.new(1, -48, 0, 7)
+    track.BackgroundColor3 = CONFIG[key] and Color3.fromRGB(132, 72, 242) or Color3.fromRGB(46, 42, 58)
+    track.BorderSizePixel = 0
+    track.Parent = card
+
+    local tc = Instance.new("UICorner")
+    tc.CornerRadius = UDim.new(1, 0)
+    tc.Parent = track
+
+    local knob = Instance.new("Frame")
+    knob.Size = UDim2.fromOffset(15, 15)
+    knob.Position = CONFIG[key] and UDim2.new(1, -18, 0.5, -7.5) or UDim2.fromOffset(3, 2.5)
+    knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    knob.BorderSizePixel = 0
+    knob.Parent = track
+
+    local knc = Instance.new("UICorner")
+    knc.CornerRadius = UDim.new(1, 0)
+    knc.Parent = knob
+
+    local tap = Instance.new("TextButton")
+    tap.Size = UDim2.fromScale(1, 1)
+    tap.BackgroundTransparency = 1
+    tap.Text = ""
+    tap.Parent = track
+
+    tap.MouseButton1Click:Connect(function()
+        CONFIG[key] = not CONFIG[key]
+        local on = CONFIG[key]
+
+        TweenService:Create(track, TweenInfo.new(0.15), {
+            BackgroundColor3 = on and Color3.fromRGB(132, 72, 242) or Color3.fromRGB(46, 42, 58)
+        }):Play()
+        TweenService:Create(knob, TweenInfo.new(0.15), {
+            Position = on and UDim2.new(1, -18, 0.5, -7.5) or UDim2.fromOffset(3, 2.5)
+        }):Play()
+        TweenService:Create(cs, TweenInfo.new(0.15), {
+            Color = on and Color3.fromRGB(122, 70, 210) or Color3.fromRGB(58, 48, 82)
+        }):Play()
+
+        if onChange then onChange(on) else toast(text .. (on and " — ON" or " — OFF")) end
+    end)
+end
+
+local function duelToggle(on)
+    local _, hrp = getChar()
+    if hrp then hrp.Anchored = on end
+    toast("Auto Duel — " .. (on and "ON" or "OFF"))
+end
+
+local function rangeToggle(on)
+    local _, hrp = getChar()
+    if hrp then hrp.Anchored = on end
+    toast("Range Auto Win — " .. (on and "ON" or "OFF"))
+end
+
+local function spinToggle(on)
+    local _, hrp = getChar()
+    if hrp then hrp.Anchored = on end
+    spinAngle = 0
+    toast("Spin Paid x📸 — " .. (on and "ON" or "OFF"))
+end
+
+makeCard("Auto Bat", "بەردەوام لێی دەدات", "autoBat", 12, 64)
+makeCard("Bat Aura", "لێدان لە مەودای دیاریکراو", "batAura", 146, 64)
+makeCard("Auto Duel", "لە تەنیشتی دەمێنێتەوە", "autoDuel", 280, 64, duelToggle)
+makeCard("Range Auto Win", "داش، سپام، گەڕانەوە", "rangeAutoWin", 12, 126, rangeToggle)
+makeCard("Spin Paid x📸", "لە دەور دەسوڕێتەوە و لە پشتەوە", "spinPaid", 146, 126, spinToggle)
+makeCard("FPS Boost", "یاری خێراتر دەکات", "fpsBoost", 280, 126, function(on)
+    if on then fpsOn() else fpsOff() end
+end)
+
+-- پانێڵی کۆد
+local codePanel = Instance.new("Frame")
+codePanel.Size = UDim2.fromOffset(396, 58)
+codePanel.Position = UDim2.fromOffset(12, 188)
+codePanel.BackgroundColor3 = Color3.fromRGB(22, 19, 30)
+codePanel.BorderSizePixel = 0
+codePanel.Parent = menu
+
+local cpc = Instance.new("UICorner")
+cpc.CornerRadius = UDim.new(0, 12)
+cpc.Parent = codePanel
+
+local cpTitle = Instance.new("TextLabel")
+cpTitle.Size = UDim2.fromOffset(120, 12)
+cpTitle.Position = UDim2.fromOffset(10, 4)
+cpTitle.BackgroundTransparency = 1
+cpTitle.Font = Enum.Font.GothamMedium
+cpTitle.TextSize = 9
+cpTitle.TextXAlignment = Enum.TextXAlignment.Left
+cpTitle.TextColor3 = Color3.fromRGB(130, 122, 150)
+cpTitle.Text = "دوایین کۆد"
+cpTitle.Parent = codePanel
+
+CodeStatus = Instance.new("TextLabel")
+CodeStatus.Size = UDim2.fromOffset(160, 12)
+CodeStatus.Position = UDim2.new(1, -170, 0, 4)
+CodeStatus.BackgroundTransparency = 1
+CodeStatus.Font = Enum.Font.GothamMedium
+CodeStatus.TextSize = 9
+CodeStatus.TextXAlignment = Enum.TextXAlignment.Right
+CodeStatus.TextColor3 = Color3.fromRGB(120, 190, 140)
+CodeStatus.Text = "چاوەڕێی کۆدە"
+CodeStatus.Parent = codePanel
+
+CodeLbl = Instance.new("TextLabel")
+CodeLbl.Size = UDim2.fromOffset(260, 18)
+CodeLbl.Position = UDim2.fromOffset(10, 17)
+CodeLbl.BackgroundTransparency = 1
+CodeLbl.Font = Enum.Font.Code
+CodeLbl.TextSize = 14
+CodeLbl.TextXAlignment = Enum.TextXAlignment.Left
+CodeLbl.TextColor3 = Color3.fromRGB(175, 135, 255)
+CodeLbl.Text = "—"
+CodeLbl.Parent = codePanel
+
+ManualBox = Instance.new("TextBox")
+ManualBox.Size = UDim2.fromOffset(310, 16)
+ManualBox.Position = UDim2.fromOffset(10, 37)
+ManualBox.BackgroundColor3 = Color3.fromRGB(35, 30, 46)
+ManualBox.BorderSizePixel = 0
+ManualBox.Font = Enum.Font.Code
+ManualBox.TextSize = 11
+ManualBox.PlaceholderText = "دەستی بنووسە..."
+ManualBox.PlaceholderColor3 = Color3.fromRGB(110, 104, 128)
+ManualBox.TextColor3 = Color3.fromRGB(230, 226, 245)
+ManualBox.Text = ""
+ManualBox.ClearTextOnFocus = false
+ManualBox.Parent = codePanel
+
+local mbc = Instance.new("UICorner")
+mbc.CornerRadius = UDim.new(0, 5)
+mbc.Parent = ManualBox
+
+local sendBtn = Instance.new("TextButton")
+sendBtn.Size = UDim2.fromOffset(62, 16)
+sendBtn.Position = UDim2.new(1, -72, 0, 37)
+sendBtn.BackgroundColor3 = Color3.fromRGB(70, 150, 95)
+sendBtn.Font = Enum.Font.GothamBold
+sendBtn.TextSize = 10
+sendBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+sendBtn.Text = "ناردن"
+sendBtn.Parent = codePanel
+
+local sbc = Instance.new("UICorner")
+sbc.CornerRadius = UDim.new(0, 5)
+sbc.Parent = sendBtn
+
+sendBtn.MouseButton1Click:Connect(function()
+    local txt = ManualBox.Text:gsub("%s", "")
+    if txt ~= "" then
+        if CodeLbl then CodeLbl.Text = txt end
+        submitted[txt] = nil
+        tryRedeem(txt)
+    end
+end)
+
+CodeLbl.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        if setclipboard and codeBuffer ~= "" then
+            pcall(setclipboard, codeBuffer)
+            status("کۆپی کرا")
         end
     end
 end)
--- ئەمەش دەتوانیت بیخەیتە کۆتایی سکریپتە گەورەکەتەوە
-local Players = game:GetService("Players")
-local localPlayer = Players.LocalPlayer
-local playerGui = localPlayer:WaitForChild("PlayerGui")
 
-local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "LeaveNotificationGui"
-screenGui.Parent = playerGui
+-- پانێڵی دۆخی ئامانج
+local duelPanel = Instance.new("Frame")
+duelPanel.Size = UDim2.fromOffset(396, 34)
+duelPanel.Position = UDim2.fromOffset(12, 252)
+duelPanel.BackgroundColor3 = Color3.fromRGB(22, 19, 30)
+duelPanel.BorderSizePixel = 0
+duelPanel.Parent = menu
 
-Players.PlayerRemoving:Connect(function(player)
-    local textLabel = Instance.new("TextLabel")
-    textLabel.Size = UDim2.new(0, 350, 0, 50)
-    textLabel.Position = UDim2.new(0, 20, 0.8, 0)
-    textLabel.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-    textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-    textLabel.TextSize = 16
-    textLabel.Font = Enum.Font.SourceSansBold
-    textLabel.Text = "ویسەر: " .. player.Name .. " - ئەو کەسە گایرا"
-    textLabel.BackgroundTransparency = 0.3
-    textLabel.Parent = screenGui
+local dpc = Instance.new("UICorner")
+dpc.CornerRadius = UDim.new(0, 10)
+dpc.Parent = duelPanel
 
-    task.delay(4, function()
-        textLabel:Destroy()
-    end)
-end)
--- دروستکردنی پەنجەرەیەکی سادە بۆ دەڵتا
-local ScreenGui = Instance.new("ScreenGui")
-local MainFrame = Instance.new("Frame")
-local ToggleButton = Instance.new("TextButton")
-local UICorner = Instance.new("UICorner")
+DuelStatus = Instance.new("TextLabel")
+DuelStatus.Size = UDim2.new(1, -20, 1, 0)
+DuelStatus.Position = UDim2.fromOffset(10, 0)
+DuelStatus.BackgroundTransparency = 1
+DuelStatus.Font = Enum.Font.GothamBold
+DuelStatus.TextSize = 12
+DuelStatus.TextXAlignment = Enum.TextXAlignment.Left
+DuelStatus.TextColor3 = Color3.fromRGB(150, 200, 160)
+DuelStatus.Text = "ئامانج: —"
+DuelStatus.Parent = duelPanel
 
-ScreenGui.Name = "DeltaSimpleScript"
-ScreenGui.Parent = game.CoreGui
-
-MainFrame.Name = "MainFrame"
-MainFrame.Parent = ScreenGui
-MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-MainFrame.BorderSizePixel = 0
-MainFrame.Position = UDim2.new(0.1, 0, 0.2, 0)
-MainFrame.Size = UDim2.new(0, 180, 0, 70)
-MainFrame.Active = true
-MainFrame.Draggable = true -- دەتوانیت پەنجەرەکە بە دەست بجووڵێنیت بە شاشەکەدا
-
-UICorner.Parent = MainFrame
-
-ToggleButton.Name = "R6Button"
-ToggleButton.Parent = MainFrame
-ToggleButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-ToggleButton.BorderSizePixel = 0
-ToggleButton.Position = UDim2.new(0.1, 0, 0.2, 0)
-ToggleButton.Size = UDim2.new(0, 144, 0, 40)
-ToggleButton.Font = Enum.Font.SourceSansBold
-ToggleButton.Text = "r6 pack"
-ToggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-ToggleButton.TextSize = 18
-
-local ButtonCorner = Instance.new("UICorner")
-ButtonCorner.Parent = ToggleButton
-
--- کارکردنی دوگمەکە لە کاتی داگرتندا
-ToggleButton.MouseButton1Click:Connect(function()
-    local success, err = pcall(function()
-        loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Kurdish-Animation-r6-225542"))()
-    end)
-    
-    if success then
-        ToggleButton.Text = "Active!"
-        task.wait(1.5)
-        ToggleButton.Text = "r6 pack"
-    else
-        ToggleButton.Text = "Error!"
-        task.wait(1.5)
-        ToggleButton.Text = "r6 pack"
+task.spawn(function()
+    while task.wait(0.3) do
+        if not DuelStatus then continue end
+        local _, hrp = getChar()
+        local thrp, name
+        if autoTarget and autoTarget.Parent then
+            thrp = autoTarget.Parent:FindFirstChild("HumanoidRootPart")
+            name = autoTarget.DisplayName
+        end
+        if thrp and hrp then
+            local d = math.floor((hrp.Position - thrp.Position).Magnitude)
+            DuelStatus.Text = ("ئامانج: %s • مەودا %d م"):format(name, d)
+            DuelStatus.TextColor3 = Color3.fromRGB(150, 220, 165)
+        elseif inDuel then
+            DuelStatus.Text = "دوێل چالاکە • ئامانج نەدۆزرا"
+            DuelStatus.TextColor3 = Color3.fromRGB(230, 200, 120)
+        else
+            DuelStatus.Text = "ئامانج: —"
+            DuelStatus.TextColor3 = Color3.fromRGB(150, 150, 170)
+        end
     end
 end)
-local Players = game:GetService("Players")
-local localPlayer = Players.LocalPlayer
-local targetUsername = "Tamanjaff731"
 
--- دروستکردنی ESP ی تایبەت بۆ Owner
-local function createOwnerESP(character)
-    if not character then return end
-    
-    -- دڵنیابوونەوە لەوەی پێشتر دروست نەکراوە
-    if character:FindFirstChild("OwnerESP_Bill") then return end
+-- سلایدەر
+local rangeBox = Instance.new("Frame")
+rangeBox.Size = UDim2.new(1, -24, 0, 42)
+rangeBox.Position = UDim2.fromOffset(12, 292)
+rangeBox.BackgroundColor3 = Color3.fromRGB(22, 19, 30)
+rangeBox.BorderSizePixel = 0
+rangeBox.Parent = menu
 
-    local head = character:WaitForChild("Head", 5)
-    if not head then return end
+local rbc = Instance.new("UICorner")
+rbc.CornerRadius = UDim.new(0, 10)
+rbc.Parent = rangeBox
 
-    -- دروستکردنی BillboardGui بۆ نیشاندانی تێکستەکە لەسەر سەر
-    local billboard = Instance.new("BillboardGui")
-    billboard.Name = "OwnerESP_Bill"
-    billboard.Adornee = head
-    billboard.Size = UDim2.new(0, 200, 0, 50)
-    billboard.StudsOffset = Vector3.new(0, 2.5, 0) -- بەرزکردنەوەی کەمێک لە سەری
-    billboard.AlwaysOnVisible = true
-    billboard.Parent = character
+local rangeTitle = Instance.new("TextLabel")
+rangeTitle.Size = UDim2.fromOffset(160, 16)
+rangeTitle.Position = UDim2.fromOffset(12, 5)
+rangeTitle.BackgroundTransparency = 1
+rangeTitle.Font = Enum.Font.GothamBold
+rangeTitle.TextSize = 11
+rangeTitle.TextXAlignment = Enum.TextXAlignment.Left
+rangeTitle.TextColor3 = Color3.fromRGB(220, 212, 240)
+rangeTitle.Text = "Aura Range (مەتر)"
+rangeTitle.Parent = rangeBox
 
-    local textLabel = Instance.new("TextLabel")
-    textLabel.Size = UDim2.new(1, 0, 1, 0)
-    textLabel.BackgroundTransparency = 1
-    textLabel.Font = Enum.Font.FredokaOne -- شێوازی فۆنتێکی جوان و ستایلیش
-    textLabel.Text = "[ ⭐ OWNER : Tamanjaff731 ⭐ ]"
-    textLabel.TextColor3 = Color3.fromRGB(255, 215, 0) -- ڕەنگی زێڕین (Gold)
-    textLabel.TextScaled = true
-    textLabel.TextStrokeTransparency = 0 -- بۆ ڕەشکردنی دەوروبەری پیتەکان تا بەرچاوتر بێت
-    textLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
-    textLabel.Parent = billboard
+local valueLbl = Instance.new("TextLabel")
+valueLbl.Size = UDim2.fromOffset(70, 16)
+valueLbl.Position = UDim2.new(1, -82, 0, 5)
+valueLbl.BackgroundTransparency = 1
+valueLbl.Font = Enum.Font.GothamBold
+valueLbl.TextSize = 11
+valueLbl.TextXAlignment = Enum.TextXAlignment.Right
+valueLbl.TextColor3 = Color3.fromRGB(162, 122, 255)
+valueLbl.Text = CONFIG.auraRange .. " م"
+valueLbl.Parent = rangeBox
+
+local slider = Instance.new("Frame")
+slider.Size = UDim2.new(1, -24, 0, 9)
+slider.Position = UDim2.new(0, 12, 1, -18)
+slider.BackgroundColor3 = Color3.fromRGB(45, 40, 58)
+slider.BorderSizePixel = 0
+slider.Parent = rangeBox
+
+local slc = Instance.new("UICorner")
+slc.CornerRadius = UDim.new(1, 0)
+slc.Parent = slider
+
+local fill = Instance.new("Frame")
+fill.Size = UDim2.fromScale((CONFIG.auraRange - AURA_MIN) / (AURA_MAX - AURA_MIN), 1)
+fill.BackgroundColor3 = Color3.fromRGB(148, 88, 255)
+fill.BorderSizePixel = 0
+fill.Parent = slider
+
+local flc = Instance.new("UICorner")
+flc.CornerRadius = UDim.new(1, 0)
+flc.Parent = fill
+
+local handle = Instance.new("Frame")
+handle.Size = UDim2.fromOffset(15, 15)
+handle.AnchorPoint = Vector2.new(0.5, 0.5)
+handle.Position = UDim2.new(fill.Size.X.Scale, 0, 0.5, 0)
+handle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+handle.BorderSizePixel = 0
+handle.Parent = slider
+
+local hdc = Instance.new("UICorner")
+hdc.CornerRadius = UDim.new(1, 0)
+hdc.Parent = handle
+
+local function setRange(alpha)
+    alpha = math.clamp(alpha, 0, 1)
+    local val = math.floor(AURA_MIN + alpha * (AURA_MAX - AURA_MIN) + 0.5)
+    CONFIG.auraRange = val
+    fill.Size = UDim2.fromScale(alpha, 1)
+    handle.Position = UDim2.new(alpha, 0, 0.5, 0)
+    valueLbl.Text = val .. " م"
 end
 
--- پشکنینی ناوەکە کاتێک سکریپتەکە کارا دەبێت
-if localPlayer.Name == targetUsername then
-    -- ئەگەر خۆت بوویت، دەستبەجێ بۆت کارا دەبێت
-    if localPlayer.Character then
-        createOwnerESP(localPlayer.Character)
+local sliding = false
+
+slider.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        sliding = true
+        setRange((input.Position.X - slider.AbsolutePosition.X) / slider.AbsoluteSize.X)
     end
-    
-    localPlayer.CharacterAdded:Connect(function(character)
-        createOwnerESP(character)
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if not sliding then return end
+    if input.UserInputType ~= Enum.UserInputType.MouseMovement
+        and input.UserInputType ~= Enum.UserInputType.Touch then return end
+    setRange((input.Position.X - slider.AbsolutePosition.X) / slider.AbsoluteSize.X)
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        sliding = false
+    end
+end)
+
+local footer = Instance.new("TextLabel")
+footer.Size = UDim2.new(1, -24, 0, 16)
+footer.Position = UDim2.fromOffset(12, 340)
+footer.BackgroundTransparency = 1
+footer.Font = Enum.Font.GothamMedium
+footer.TextSize = 10
+footer.TextXAlignment = Enum.TextXAlignment.Left
+footer.TextColor3 = Color3.fromRGB(118, 110, 138)
+footer.Text = "obito dev  •  obeto dex"
+footer.Parent = menu
+
+-- ============ ڕاکێشان ============
+local function makeDraggable(obj, handleObj, onTap)
+    local dragging, startPos, startInput, moved = false, nil, nil, false
+
+    handleObj.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            moved = false
+            startInput = input.Position
+            startPos = obj.Position
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if not dragging then return end
+        if input.UserInputType ~= Enum.UserInputType.MouseMovement
+            and input.UserInputType ~= Enum.UserInputType.Touch then return end
+
+        local delta = input.Position - startInput
+        if delta.Magnitude > 6 then moved = true end
+
+        obj.Position = UDim2.new(
+            startPos.X.Scale, startPos.X.Offset + delta.X,
+            startPos.Y.Scale, startPos.Y.Offset + delta.Y
+        )
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if not dragging then return end
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+            if not moved and onTap then onTap() end
+        end
     end)
 end
+
+local function toggleMenu()
+    menu.Visible = not menu.Visible
+    if menu.Visible then
+        menu.Size = UDim2.fromOffset(390, 346)
+        TweenService:Create(menu, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Size = UDim2.fromOffset(420, 366)
+        }):Play()
+    end
+end
+
+makeDraggable(openBtn, openBtn, toggleMenu)
+makeDraggable(menu, header, nil)
+
+closeBtn.MouseButton1Click:Connect(function() menu.Visible = false end)
+closeBtn.MouseEnter:Connect(function() closeBtn.BackgroundColor3 = Color3.fromRGB(205, 60, 72) end)
+closeBtn.MouseLeave:Connect(function() closeBtn.BackgroundColor3 = Color3.fromRGB(40, 30, 60) end)
+
+toast("obeto dex v6.1 لۆد بوو")
