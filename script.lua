@@ -569,6 +569,256 @@ local function autoSave()
 end
 
 ------------------------------------------------------------------
+-- ▓▓ LICENSE GATE
+------------------------------------------------------------------
+local LIC_FILE     = "ObitoHub_License.json"
+local KEY_TTL      = 7 * 24 * 60 * 60
+local REASK_HOURS  = 24
+
+local KEY_POOL_RAW = [[
+OBT-K7M2-9QPX|OBT-K7M2-H4LN|OBT-K7M2-6YBC|OBT-K7M2-E2SR|OBT-K7M2-N8GF|OBT-K7M2-3UAZ|OBT-K7M2-5JKD|OBT-K7M2-C7MT|OBT-K7M2-V4RX|OBT-K7M2-Y6PW
+OBT-R3V8-9QPX|OBT-R3V8-H4LN|OBT-R3V8-6YBC|OBT-R3V8-E2SR|OBT-R3V8-N8GF|OBT-R3V8-3UAZ|OBT-R3V8-5JKD|OBT-R3V8-C7MT|OBT-R3V8-V4RX|OBT-R3V8-Y6PW
+OBT-W9TD-9QPX|OBT-W9TD-H4LN|OBT-W9TD-6YBC|OBT-W9TD-E2SR|OBT-W9TD-N8GF|OBT-W9TD-3UAZ|OBT-W9TD-5JKD|OBT-W9TD-C7MT|OBT-W9TD-V4RX|OBT-W9TD-Y6PW
+OBT-X4NP-9QPX|OBT-X4NP-H4LN|OBT-X4NP-6YBC|OBT-X4NP-E2SR|OBT-X4NP-N8GF|OBT-X4NP-3UAZ|OBT-X4NP-5JKD|OBT-X4NP-C7MT|OBT-X4NP-V4RX|OBT-X4NP-Y6PW
+OBT-Q6HY-9QPX|OBT-Q6HY-H4LN|OBT-Q6HY-6YBC|OBT-Q6HY-E2SR|OBT-Q6HY-N8GF|OBT-Q6HY-3UAZ|OBT-Q6HY-5JKD|OBT-Q6HY-C7MT|OBT-Q6HY-V4RX|OBT-Q6HY-Y6PW
+OBT-L2FC-9QPX|OBT-L2FC-H4LN|OBT-L2FC-6YBC|OBT-L2FC-E2SR|OBT-L2FC-N8GF|OBT-L2FC-3UAZ|OBT-L2FC-5JKD|OBT-L2FC-C7MT|OBT-L2FC-V4RX|OBT-L2FC-Y6PW
+OBT-Z8BQ-9QPX|OBT-Z8BQ-H4LN|OBT-Z8BQ-6YBC|OBT-Z8BQ-E2SR|OBT-Z8BQ-N8GF|OBT-Z8BQ-3UAZ|OBT-Z8BQ-5JKD|OBT-Z8BQ-C7MT|OBT-Z8BQ-V4RX|OBT-Z8BQ-Y6PW
+OBT-M5JR-9QPX|OBT-M5JR-H4LN|OBT-M5JR-6YBC|OBT-M5JR-E2SR|OBT-M5JR-N8GF|OBT-M5JR-3UAZ|OBT-M5JR-5JKD|OBT-M5JR-C7MT|OBT-M5JR-V4RX|OBT-M5JR-Y6PW
+OBT-T7WK-9QPX|OBT-T7WK-H4LN|OBT-T7WK-6YBC|OBT-T7WK-E2SR|OBT-T7WK-N8GF|OBT-T7WK-3UAZ|OBT-T7WK-5JKD|OBT-T7WK-C7MT|OBT-T7WK-V4RX|OBT-T7WK-Y6PW
+OBT-P9VD-9QPX|OBT-P9VD-H4LN|OBT-P9VD-6YBC|OBT-P9VD-E2SR|OBT-P9VD-N8GF|OBT-P9VD-3UAZ|OBT-P9VD-5JKD|OBT-P9VD-C7MT|OBT-P9VD-V4RX|OBT-P9VD-Y6PW
+]]
+
+local KEY_POOL = {}
+for k in string.gmatch(KEY_POOL_RAW, "[^|%s]+") do KEY_POOL[k] = true end
+
+local license = { key = nil, expires = 0, lastCheck = 0, used = {} }
+
+local function maskKey(k)
+    if not k then return "—" end
+    return string.sub(k, 1, 9) .. "•••"
+end
+
+local function licenseLeft()
+    return math.max(0, license.expires - os.time())
+end
+
+local function loadLicense()
+    if not hasFS() then return end
+    local ok, data = pcall(function()
+        if isfile and not isfile(LIC_FILE) then return nil end
+        return readfile(LIC_FILE)
+    end)
+    if not ok or not data then return end
+    local ok2, t = pcall(function() return Http:JSONDecode(data) end)
+    if not ok2 or type(t) ~= "table" then return end
+    if type(t.key) == "string" then license.key = t.key end
+    if type(t.expires) == "number" then license.expires = t.expires end
+    if type(t.lastCheck) == "number" then license.lastCheck = t.lastCheck end
+    if type(t.used) == "table" then
+        for _, k in ipairs(t.used) do
+            if type(k) == "string" then license.used[k] = true end
+        end
+    end
+    if license.key then license.used[license.key] = true end
+end
+
+local function saveLicense()
+    if not hasFS() then return end
+    local used = {}
+    for k in pairs(license.used) do table.insert(used, k) end
+    pcall(function()
+        writefile(LIC_FILE, Http:JSONEncode({
+            key = license.key, expires = license.expires,
+            lastCheck = license.lastCheck, used = used,
+        }))
+    end)
+end
+
+local function isLicensed()
+    if not license.key then return false end
+    if os.time() >= license.expires then return false end
+    if REASK_HOURS > 0 and (os.time() - license.lastCheck) >= REASK_HOURS * 3600 then return false end
+    return true
+end
+
+loadLicense()
+
+local gateDone = isLicensed()
+if gateDone then
+    license.lastCheck = os.time()
+    saveLicense()
+end
+
+local oldGate = CoreGui:FindFirstChild("ObitoKeyGate")
+if oldGate then oldGate:Destroy() end
+
+if not gateDone then
+    local reCheck = (license.key ~= nil and os.time() < license.expires)
+
+    local gsg = Instance.new("ScreenGui")
+    gsg.Name = "ObitoKeyGate"
+    gsg.ResetOnSpawn = false
+    gsg.IgnoreGuiInset = true
+    gsg.DisplayOrder = 2000
+    pcall(function() gsg.Parent = CoreGui end)
+    if not gsg.Parent then gsg.Parent = LP:WaitForChild("PlayerGui") end
+
+    local shade = Instance.new("Frame")
+    shade.Size = UDim2.fromScale(1, 1)
+    shade.BackgroundColor3 = Color3.fromRGB(6, 5, 9)
+    shade.BackgroundTransparency = 0.08
+    shade.BorderSizePixel = 0
+    shade.Parent = gsg
+
+    local card = Instance.new("Frame")
+    card.Size = UDim2.fromOffset(370, 268)
+    card.Position = UDim2.fromScale(0.5, 0.5)
+    card.AnchorPoint = Vector2.new(0.5, 0.5)
+    card.BackgroundColor3 = Color3.fromRGB(17, 14, 23)
+    card.BorderSizePixel = 0
+    card.Parent = gsg
+    corner(card, 14)
+    stroke(card, ACCENT, 1.4, 0.1)
+
+    local cardGrad = Instance.new("UIGradient")
+    cardGrad.Color = ColorSequence.new(Color3.fromRGB(30, 22, 46), Color3.fromRGB(13, 11, 18))
+    cardGrad.Rotation = 90
+    cardGrad.Parent = card
+
+    local topGlow = Instance.new("Frame")
+    topGlow.Size = UDim2.new(1, 0, 0, 2)
+    topGlow.BackgroundColor3 = ACCENT
+    topGlow.BorderSizePixel = 0
+    topGlow.Parent = card
+    local tgGrad = Instance.new("UIGradient")
+    tgGrad.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 1),
+        NumberSequenceKeypoint.new(0.5, 0.1),
+        NumberSequenceKeypoint.new(1, 1),
+    })
+    tgGrad.Parent = topGlow
+
+    local kTitle = label(card, "LICENSE KEY", 16, Color3.fromRGB(235, 220, 255), true, Enum.TextXAlignment.Center)
+    kTitle.Size = UDim2.new(1, 0, 0, 24); kTitle.Position = UDim2.fromOffset(0, 20)
+    kTitle.Font = Enum.Font.GothamBlack
+
+    local kSub = label(card, "One key • one device • 7 days", 10, MUTED, false, Enum.TextXAlignment.Center)
+    kSub.Size = UDim2.new(1, 0, 0, 14); kSub.Position = UDim2.fromOffset(0, 46)
+
+    local kHint = label(card, "", 9, ACCENT2, true, Enum.TextXAlignment.Center)
+    kHint.Size = UDim2.new(1, -48, 0, 14); kHint.Position = UDim2.fromOffset(24, 62)
+    if reCheck then
+        kHint.Text = "24h re-check — your key: " .. maskKey(license.key)
+    end
+
+    local kBox = Instance.new("TextBox")
+    kBox.Size = UDim2.new(1, -48, 0, 38)
+    kBox.Position = UDim2.fromOffset(24, 84)
+    kBox.BackgroundColor3 = Color3.fromRGB(24, 20, 33)
+    kBox.BorderSizePixel = 0
+    kBox.Font = Enum.Font.GothamBold
+    kBox.TextSize = 13
+    kBox.TextColor3 = Color3.fromRGB(240, 232, 255)
+    kBox.PlaceholderText = "OBT-XXXX-XXXX"
+    kBox.PlaceholderColor3 = MUTED
+    kBox.ClearTextOnFocus = false
+    kBox.Text = ""
+    kBox.Parent = card
+    corner(kBox, 9)
+    stroke(kBox, Color3.fromRGB(62, 52, 84), 1, 0.3)
+
+    local kStatus = label(card, "", 10, MUTED, true, Enum.TextXAlignment.Center)
+    kStatus.Size = UDim2.new(1, -48, 0, 14); kStatus.Position = UDim2.fromOffset(24, 128)
+
+    local kBtn = Instance.new("TextButton")
+    kBtn.Size = UDim2.new(1, -48, 0, 36)
+    kBtn.Position = UDim2.fromOffset(24, 152)
+    kBtn.BackgroundColor3 = ACCENT
+    kBtn.BorderSizePixel = 0
+    kBtn.Font = Enum.Font.GothamBlack
+    kBtn.TextSize = 12
+    kBtn.TextColor3 = Color3.fromRGB(250, 245, 255)
+    kBtn.Text = reCheck and "VERIFY" or "ACTIVATE"
+    kBtn.Parent = card
+    corner(kBtn, 9)
+
+    local kFoot = label(card, "Key works 7 days from first activation, then stops.", 9, Color3.fromRGB(105, 100, 120), false, Enum.TextXAlignment.Center)
+    kFoot.Size = UDim2.new(1, 0, 0, 14); kFoot.Position = UDim2.fromOffset(0, 200)
+
+    local kFoot2 = label(card, "Asked again every 24 hours.", 9, Color3.fromRGB(105, 100, 120), false, Enum.TextXAlignment.Center)
+    kFoot2.Size = UDim2.new(1, 0, 0, 14); kFoot2.Position = UDim2.fromOffset(0, 216)
+
+    if not hasFS() then
+        local kNo = label(card, "No file system — key asked every run.", 9, Color3.fromRGB(235, 165, 165), false, Enum.TextXAlignment.Center)
+        kNo.Size = UDim2.new(1, 0, 0, 14); kNo.Position = UDim2.fromOffset(0, 234)
+    end
+
+    local busy = false
+    local function submit()
+        if busy then return end
+        local k = string.upper((string.gsub(kBox.Text or "", "%s", "")))
+        if k == "" then
+            kStatus.Text = "Enter a key"
+            kStatus.TextColor3 = Color3.fromRGB(235, 175, 175)
+            return
+        end
+        if not KEY_POOL[k] then
+            kStatus.Text = "✗ Invalid key"
+            kStatus.TextColor3 = Color3.fromRGB(240, 150, 150)
+            return
+        end
+        if k == license.key and os.time() >= license.expires then
+            kStatus.Text = "✗ This key has expired"
+            kStatus.TextColor3 = Color3.fromRGB(240, 150, 150)
+            return
+        end
+        if k ~= license.key and license.used[k] then
+            kStatus.Text = "✗ Key already used"
+            kStatus.TextColor3 = Color3.fromRGB(240, 150, 150)
+            return
+        end
+
+        busy = true
+        if k ~= license.key then
+            license.key = k
+            license.used[k] = true
+            license.expires = os.time() + KEY_TTL
+        end
+        license.lastCheck = os.time()
+        saveLicense()
+
+        local days = math.max(1, math.ceil(licenseLeft() / 86400))
+        kStatus.Text = string.format("✓ Active — %d day(s) left", days)
+        kStatus.TextColor3 = Color3.fromRGB(140, 235, 165)
+        task.wait(0.7)
+
+        local fi = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+        Tween:Create(card, fi, { BackgroundTransparency = 1, Position = UDim2.fromScale(0.5, 0.56) }):Play()
+        for _, o in ipairs(card:GetDescendants()) do
+            if o:IsA("TextLabel") or o:IsA("TextBox") then
+                Tween:Create(o, fi, { TextTransparency = 1 }):Play()
+            elseif o:IsA("TextButton") then
+                Tween:Create(o, fi, { BackgroundTransparency = 1, TextTransparency = 1 }):Play()
+            elseif o:IsA("Frame") then
+                Tween:Create(o, fi, { BackgroundTransparency = 1 }):Play()
+            elseif o:IsA("UIStroke") then
+                Tween:Create(o, fi, { Transparency = 1 }):Play()
+            end
+        end
+        Tween:Create(shade, fi, { BackgroundTransparency = 1 }):Play()
+        task.wait(0.4)
+        gsg:Destroy()
+        gateDone = true
+    end
+
+    kBtn.MouseButton1Click:Connect(submit)
+    kBox.FocusLost:Connect(function(enter) if enter then submit() end end)
+    task.delay(0.3, function() pcall(function() kBox:CaptureFocus() end) end)
+
+    repeat task.wait(0.05) until gateDone
+end
+
+------------------------------------------------------------------
 local old = CoreGui:FindFirstChild("ObitoHub")
 if old then old:Destroy() end
 
@@ -762,7 +1012,7 @@ local row1 = row(combat, 2, Color3.fromRGB(28, 24, 38), Color3.fromRGB(58, 50, 7
 local r1 = label(row1, "  Master Auto Batter", 11, TEXT, true)
 r1.Size = UDim2.new(1, -55, 1, 0); r1.Position = UDim2.fromOffset(4, 0)
 
-local status = label(combat, "دۆخ: ناچالاک", 9, MUTED)
+local status = label(combat, "Status: OFF", 9, MUTED)
 status.LayoutOrder = 3
 
 local batToggle = newToggle(row1, false, function(s)
@@ -775,7 +1025,7 @@ local batToggle = newToggle(row1, false, function(s)
             end
         end
     end
-    status.Text = s and "دۆخ: چالاک" or "دۆخ: ناچالاک"
+    status.Text = s and "Status: ON" or "Status: OFF"
     status.TextColor3 = s and Color3.fromRGB(130, 230, 160) or MUTED
     if s then equipBat() end
     autoSave()
@@ -786,12 +1036,12 @@ local rowAnti = row(combat, 4, Color3.fromRGB(32, 24, 34), Color3.fromRGB(72, 52
 local rAnti = label(rowAnti, "  Anti Bat", 11, TEXT, true)
 rAnti.Size = UDim2.new(1, -55, 1, 0); rAnti.Position = UDim2.fromOffset(4, 0)
 
-local antiBatStatus = label(combat, "دژە بات: ناچالاک", 9, MUTED)
+local antiBatStatus = label(combat, "Anti Bat: OFF", 9, MUTED)
 antiBatStatus.LayoutOrder = 5
 
 local antiBatToggle = newToggle(rowAnti, false, function(s)
     CFG.AntiBat = s
-    antiBatStatus.Text = s and "دژە بات: چالاک — لێدان ناکەوێت" or "دژە بات: ناچالاک"
+    antiBatStatus.Text = s and "Anti Bat: ON — hits won't land" or "Anti Bat: OFF"
     antiBatStatus.TextColor3 = s and Color3.fromRGB(245, 175, 190) or MUTED
     if s and CFG.Reach >= CFG.SafeDist then
         CFG.SafeDist = CFG.Reach + 6
@@ -802,7 +1052,7 @@ end)
 attachToggle(rowAnti)
 
 local rowSpin = row(combat, 6, Color3.fromRGB(30, 25, 40), Color3.fromRGB(64, 52, 82))
-local rs = label(rowSpin, "  Spin (خێرا)", 11, TEXT, true)
+local rs = label(rowSpin, "  Spin (fast)", 11, TEXT, true)
 rs.Size = UDim2.new(1, -55, 1, 0); rs.Position = UDim2.fromOffset(4, 0)
 
 local spinToggle = newToggle(rowSpin, false, function(s)
@@ -811,31 +1061,31 @@ local spinToggle = newToggle(rowSpin, false, function(s)
 end)
 attachToggle(rowSpin)
 
-newSlider(combat, 5, 60, 25, "خێرایی سپین", " rad/s", function(v) CFG.SpinSpeed = v; autoSave() end)
-newSlider(combat, 2, 6, 3.2, "مەودای ئاسایی", " studs", function(v) CFG.Offset = v; autoSave() end)
-newSlider(combat, 0.01, 0.25, 0.02, "خێرایی لێدان", " s", function(v) CFG.SwingRate = v; autoSave() end)
+newSlider(combat, 5, 60, 25, "Spin Speed", " rad/s", function(v) CFG.SpinSpeed = v; autoSave() end)
+newSlider(combat, 2, 6, 3.2, "Normal Offset", " studs", function(v) CFG.Offset = v; autoSave() end)
+newSlider(combat, 0.01, 0.25, 0.02, "Swing Rate", " s", function(v) CFG.SwingRate = v; autoSave() end)
 
-local reachSlider = newSlider(combat, 2, 14, 6, "Max Range (مەودای لێدان)", " studs", function(v) CFG.Reach = v; autoSave() end)
-local safeSlider = newSlider(combat, 6, 30, 13, "دوورەوە (Safe)", " studs", function(v) CFG.SafeDist = v; autoSave() end)
+local reachSlider = newSlider(combat, 2, 14, 6, "Max Range (hit range)", " studs", function(v) CFG.Reach = v; autoSave() end)
+local safeSlider = newSlider(combat, 6, 30, 13, "Safe Distance", " studs", function(v) CFG.SafeDist = v; autoSave() end)
 
-mkBtn(combat, "MAX RANGE — مەودای تەواو", 11, Color3.fromRGB(44, 30, 56), Color3.fromRGB(220, 195, 250), function()
+mkBtn(combat, "MAX RANGE — FULL REACH", 11, Color3.fromRGB(44, 30, 56), Color3.fromRGB(220, 195, 250), function()
     CFG.Reach = 14
     reachSlider.silentSet(14)
     antiBatToggle.silentSet(true)
     CFG.AntiBat = true
-    antiBatStatus.Text = "دژە بات: چالاک — لێدان ناکەوێت"
+    antiBatStatus.Text = "Anti Bat: ON — hits won't land"
     antiBatStatus.TextColor3 = Color3.fromRGB(245, 175, 190)
     autoSave()
 end)
 
-local tgt = label(combat, "ئامانج: —", 9, ACCENT2)
+local tgt = label(combat, "Target: —", 9, ACCENT2)
 tgt.LayoutOrder = 12
 _G.ObitoStatus = tgt
 
 ------------------------------------------------------------------
 local play = makePage("UI Play", 2)
 label(play, "UI PLAY", 14, Color3.fromRGB(220, 200, 255), true).Size = UDim2.new(1, 0, 0, 18)
-label(play, "باشترین ڕێکخستنی تەلەپۆرت و لێدان.", 9, MUTED).Size = UDim2.new(1, 0, 0, 14)
+label(play, "Best teleport and hit configuration.", 9, MUTED).Size = UDim2.new(1, 0, 0, 14)
 
 local presetBtn = Instance.new("TextButton")
 presetBtn.Size = UDim2.new(1, 0, 0, 34)
@@ -853,45 +1103,45 @@ local presetGrad = Instance.new("UIGradient")
 presetGrad.Color = ColorSequence.new(Color3.fromRGB(70, 36, 110), Color3.fromRGB(34, 26, 60))
 presetGrad.Rotation = 60; presetGrad.Parent = presetBtn
 
-label(play, "شوێنی کارەکتەر", 10, MUTED).LayoutOrder = 3
+label(play, "Character Position", 10, MUTED).LayoutOrder = 3
 
 local posSeg = segmented(play, {
-    { key = "Front", label = "پێش" },
-    { key = "Back",  label = "پشت" },
-    { key = "Left",  label = "چەپ" },
-    { key = "Right", label = "ڕاست" },
+    { key = "Front", label = "Front" },
+    { key = "Back",  label = "Back" },
+    { key = "Left",  label = "Left" },
+    { key = "Right", label = "Right" },
 }, "Front", function(k) CFG.Pos = k; autoSave() end)
 
-label(play, "شێوازی جووڵە", 10, MUTED).LayoutOrder = 5
+label(play, "Movement Mode", 10, MUTED).LayoutOrder = 5
 
 local modeSeg = segmented(play, {
-    { key = "Instant",  label = "دەستبەجێ" },
-    { key = "Smooth",   label = "نەرم" },
-    { key = "Velocity", label = "خێرایی" },
+    { key = "Instant",  label = "Instant" },
+    { key = "Smooth",   label = "Smooth" },
+    { key = "Velocity", label = "Velocity" },
 }, "Instant", function(k) CFG.Mode = k; autoSave() end)
 
-local hitSlider = newSlider(play, 1, 15, 10, "لێدان لە فرەیمێک", " x", function(v) CFG.MultiHit = v; autoSave() end)
-local smoothSlider = newSlider(play, 0.05, 1, 0.5, "نەرمی", "", function(v) CFG.Smoothness = v; autoSave() end)
+local hitSlider = newSlider(play, 1, 15, 10, "Hits per frame", " x", function(v) CFG.MultiHit = v; autoSave() end)
+local smoothSlider = newSlider(play, 0.05, 1, 0.5, "Smoothness", "", function(v) CFG.Smoothness = v; autoSave() end)
 
 local rowSnap = row(play, 8, Color3.fromRGB(28, 24, 38), Color3.fromRGB(58, 50, 74))
-local rSnap = label(rowSnap, "  Snap لە کاتی لێدان", 11, TEXT, true)
+local rSnap = label(rowSnap, "  Snap on hit", 11, TEXT, true)
 rSnap.Size = UDim2.new(1, -55, 1, 0); rSnap.Position = UDim2.fromOffset(4, 0)
 local snapToggle = newToggle(rowSnap, true, function(s) CFG.Snap = s; autoSave() end)
 attachToggle(rowSnap)
 
 local rowPred = row(play, 9, Color3.fromRGB(28, 24, 38), Color3.fromRGB(58, 50, 74))
-local rPred = label(rowPred, "  پێشبینینی جووڵەی ئامانج", 11, TEXT, true)
+local rPred = label(rowPred, "  Predict target movement", 11, TEXT, true)
 rPred.Size = UDim2.new(1, -55, 1, 0); rPred.Position = UDim2.fromOffset(4, 0)
 local predToggle = newToggle(rowPred, true, function(s) CFG.Predict = s; autoSave() end)
 attachToggle(rowPred)
 
 local rowAnchor = row(play, 10, Color3.fromRGB(30, 26, 36), Color3.fromRGB(60, 54, 70))
-local rAnchor = label(rowAnchor, "  قوفڵکردن (بێ جووڵە)", 11, TEXT, true)
+local rAnchor = label(rowAnchor, "  Anchor (no movement)", 11, TEXT, true)
 rAnchor.Size = UDim2.new(1, -55, 1, 0); rAnchor.Position = UDim2.fromOffset(4, 0)
 local anchorToggle = newToggle(rowAnchor, false, function(s) CFG.Anchor = s; autoSave() end)
 attachToggle(rowAnchor)
 
-local playInfo = label(play, "چەک: —   مەودا: —", 9, ACCENT2)
+local playInfo = label(play, "Weapon: —   Dist: —", 9, ACCENT2)
 playInfo.LayoutOrder = 11
 _G.ObitoPlay = playInfo
 
@@ -901,7 +1151,7 @@ presetBtn.MouseButton1Click:Connect(function()
     modeSeg.set("Instant"); posSeg.set("Front")
     hitSlider.silentSet(15)
     snapToggle.silentSet(true); predToggle.silentSet(true)
-    playInfo.Text = "✓ پێداگری چالاک کرا"
+    playInfo.Text = "✓ Preset applied"
     playInfo.TextColor3 = Color3.fromRGB(140, 235, 165)
     autoSave()
 end)
@@ -909,10 +1159,10 @@ end)
 ------------------------------------------------------------------
 local tagPage = makePage("Tag", 3)
 label(tagPage, "TAG", 14, Color3.fromRGB(225, 205, 255), true).Size = UDim2.new(1, 0, 0, 18)
-label(tagPage, "ناوێکی جوان بە سەرەوەی سەرت.", 9, MUTED).Size = UDim2.new(1, 0, 0, 15)
+label(tagPage, "A nice name above your head.", 9, MUTED).Size = UDim2.new(1, 0, 0, 15)
 
 local rowTag = row(tagPage, 3, Color3.fromRGB(30, 24, 40), Color3.fromRGB(64, 52, 84))
-local rTag = label(rowTag, "  Tag چالاک", 11, TEXT, true)
+local rTag = label(rowTag, "  Enable Tag", 11, TEXT, true)
 rTag.Size = UDim2.new(1, -55, 1, 0); rTag.Position = UDim2.fromOffset(4, 0)
 local tagToggle = newToggle(rowTag, false, function(s)
     CFG.TagOn = s
@@ -921,47 +1171,47 @@ local tagToggle = newToggle(rowTag, false, function(s)
 end)
 attachToggle(rowTag)
 
-label(tagPage, "ناوی سەرەکی", 10, MUTED).LayoutOrder = 4
+label(tagPage, "Main name", 10, MUTED).LayoutOrder = 4
 newTextbox(tagPage, CFG.TagName, "obito_fav1", function(txt)
     CFG.TagName = (txt ~= "" and txt) or "obito_fav1"
     refreshTag()
     autoSave()
 end).LayoutOrder = 5
 
-label(tagPage, "ناوی تیکتۆک", 10, MUTED).LayoutOrder = 6
+label(tagPage, "TikTok name", 10, MUTED).LayoutOrder = 6
 newTextbox(tagPage, CFG.TagTik, "@obito_fav1", function(txt)
     CFG.TagTik = (txt ~= "" and txt) or "@obito_fav1"
     refreshTag()
     autoSave()
 end).LayoutOrder = 7
 
-label(tagPage, "ڕەنگ", 10, MUTED).LayoutOrder = 8
+label(tagPage, "Color", 10, MUTED).LayoutOrder = 8
 
 local tagColorSeg = segmented(tagPage, {
-    { key = "Purple", label = "مۆر" },
-    { key = "Blue",   label = "شین" },
-    { key = "Green",  label = "سەوز" },
-    { key = "Gold",   label = "زێڕ" },
-    { key = "Pink",   label = "پەمەیی" },
+    { key = "Purple", label = "Purple" },
+    { key = "Blue",   label = "Blue" },
+    { key = "Green",  label = "Green" },
+    { key = "Gold",   label = "Gold" },
+    { key = "Pink",   label = "Pink" },
 }, "Purple", function(k)
     CFG.TagColor = k
     refreshTag()
     autoSave()
 end)
 
-newSlider(tagPage, 0.6, 1.6, 1, "قەبارە", "x", function(v)
+newSlider(tagPage, 0.6, 1.6, 1, "Scale", "x", function(v)
     CFG.TagScale = v
     applyTagLive()
     autoSave()
 end)
 
-newSlider(tagPage, 1.5, 6, 2.4, "بەرزی لە سەر", " studs", function(v)
+newSlider(tagPage, 1.5, 6, 2.4, "Height above head", " studs", function(v)
     CFG.TagOffset = v
     applyTagLive()
     autoSave()
 end)
 
-mkBtn(tagPage, "TAG پیشاندان / شاردنەوە", 12, Color3.fromRGB(44, 30, 56), Color3.fromRGB(220, 195, 250), function()
+mkBtn(tagPage, "SHOW / HIDE TAG", 12, Color3.fromRGB(44, 30, 56), Color3.fromRGB(220, 195, 250), function()
     tagToggle.set(not CFG.TagOn)
 end)
 
@@ -987,18 +1237,18 @@ ico.Size = UDim2.fromOffset(62, 66)
 local icoTxt = label(icoWrap, "NO KNOCKBACK", 10, Color3.fromRGB(180, 215, 255), true)
 icoTxt.Size = UDim2.new(1, -78, 0, 14); icoTxt.Position = UDim2.fromOffset(66, 20)
 
-local icoSub = label(icoWrap, "دژە فڕێدان", 9, MUTED)
+local icoSub = label(icoWrap, "Anti knockback", 9, MUTED)
 icoSub.Size = UDim2.new(1, -78, 0, 12); icoSub.Position = UDim2.fromOffset(66, 36)
 
 local row2 = row(anti, 3, Color3.fromRGB(26, 30, 42), Color3.fromRGB(52, 62, 84))
 local r2 = label(row2, "  Anti Hit", 11, TEXT, true)
 r2.Size = UDim2.new(1, -55, 1, 0); r2.Position = UDim2.fromOffset(4, 0)
 
-local antiStatus = label(anti, "دۆخ: ناچالاک", 9, MUTED)
+local antiStatus = label(anti, "Status: OFF", 9, MUTED)
 
 local antiToggle = newToggle(row2, false, function(s)
     CFG.AntiHit = s
-    antiStatus.Text = s and "دۆخ: چالاک" or "دۆخ: ناچالاک"
+    antiStatus.Text = s and "Status: ON" or "Status: OFF"
     antiStatus.TextColor3 = s and Color3.fromRGB(130, 210, 255) or MUTED
     local _, _, hrp = getChar()
     if hrp then
@@ -1009,7 +1259,7 @@ local antiToggle = newToggle(row2, false, function(s)
 end)
 attachToggle(row2)
 
-label(anti, "لێدانەکان لات ناپەڕێنن.", 9, MUTED)
+label(anti, "Hits won't knock you around.", 9, MUTED)
 
 ------------------------------------------------------------------
 local fps = makePage("FPS Boost", 5)
@@ -1033,29 +1283,29 @@ pIco.Size = UDim2.fromOffset(58, 62)
 local pTxt = label(pWrap, "POTATO GRAPHICS", 10, Color3.fromRGB(190, 245, 205), true)
 pTxt.Size = UDim2.new(1, -70, 0, 14); pTxt.Position = UDim2.fromOffset(60, 18)
 
-local pSub = label(pWrap, "گرافیک زۆر خراپ — بۆ FPS", 9, MUTED)
+local pSub = label(pWrap, "Very low graphics — for FPS", 9, MUTED)
 pSub.Size = UDim2.new(1, -70, 0, 12); pSub.Position = UDim2.fromOffset(60, 34)
 
 local row3 = row(fps, 3, Color3.fromRGB(26, 34, 28), Color3.fromRGB(50, 70, 58))
 local r3 = label(row3, "  Potato Graphics", 11, TEXT, true)
 r3.Size = UDim2.new(1, -55, 1, 0); r3.Position = UDim2.fromOffset(4, 0)
 
-local potStatus = label(fps, "دۆخ: ناچالاک", 9, MUTED)
+local potStatus = label(fps, "Status: OFF", 9, MUTED)
 
 local potToggle = newToggle(row3, false, function(s)
     setPotato(s)
-    potStatus.Text = s and "دۆخ: چالاک — گرافیک خراپ" or "دۆخ: ناچالاک"
+    potStatus.Text = s and "Status: ON — low graphics" or "Status: OFF"
     potStatus.TextColor3 = s and Color3.fromRGB(140, 235, 165) or MUTED
     autoSave()
 end)
 attachToggle(row3)
 
-label(fps, "سێبەر، ئێفێکت و کوالیتی لادەبەرێت.", 9, MUTED)
+label(fps, "Removes shadows, effects and quality.", 9, MUTED)
 
 ------------------------------------------------------------------
 local savePage = makePage("Save", 6)
 label(savePage, "SAVE", 14, Color3.fromRGB(255, 235, 190), true).Size = UDim2.new(1, 0, 0, 18)
-label(savePage, "ڕێکخستنەکان هەڵدەگیرێن و دووبارە بار دەکرێنەوە.", 9, MUTED).Size = UDim2.new(1, 0, 0, 24)
+label(savePage, "Settings are saved and reloaded.", 9, MUTED).Size = UDim2.new(1, 0, 0, 24)
 
 local row4 = row(savePage, 3, Color3.fromRGB(32, 28, 22), Color3.fromRGB(72, 62, 44))
 local r4 = label(row4, "  Auto Save", 11, TEXT, true)
@@ -1101,13 +1351,13 @@ end
 
 mkBtn(savePage, "SAVE SETTINGS", 5, Color3.fromRGB(38, 48, 32), Color3.fromRGB(180, 240, 190), function()
     local ok = saveNow()
-    saveStatus.Text = ok and "✓ هەڵگیرا" or "✗ writefile بەردەست نییە"
+    saveStatus.Text = ok and "✓ Saved" or "✗ writefile unavailable"
     saveStatus.TextColor3 = ok and Color3.fromRGB(140, 235, 165) or Color3.fromRGB(240, 160, 160)
 end)
 
 mkBtn(savePage, "LOAD SETTINGS", 6, Color3.fromRGB(32, 36, 48), Color3.fromRGB(180, 210, 240), function()
     if not hasFS() then
-        saveStatus.Text = "✗ readfile بەردەست نییە"
+        saveStatus.Text = "✗ readfile unavailable"
         saveStatus.TextColor3 = Color3.fromRGB(240, 160, 160)
         return
     end
@@ -1116,14 +1366,14 @@ mkBtn(savePage, "LOAD SETTINGS", 6, Color3.fromRGB(32, 36, 48), Color3.fromRGB(1
         return readfile(FILE)
     end)
     if not ok or not data then
-        saveStatus.Text = "✗ هیچ سەیڤێک نییە"
+        saveStatus.Text = "✗ No save found"
         saveStatus.TextColor3 = Color3.fromRGB(240, 160, 160)
         return
     end
     local ok2, t = pcall(function() return Http:JSONDecode(data) end)
     if ok2 then
         applyLoaded(t)
-        saveStatus.Text = "✓ بارکرایەوە"
+        saveStatus.Text = "✓ Loaded"
         saveStatus.TextColor3 = Color3.fromRGB(140, 235, 165)
     end
 end)
@@ -1143,20 +1393,32 @@ mkBtn(savePage, "RESET ALL", 7, Color3.fromRGB(48, 30, 34), Color3.fromRGB(245, 
     modeSeg.set("Instant"); posSeg.set("Front")
     snapToggle.silentSet(true); predToggle.silentSet(true); anchorToggle.silentSet(false)
     antiBatToggle.silentSet(false)
-    antiBatStatus.Text = "دژە بات: ناچالاک"
+    antiBatStatus.Text = "Anti Bat: OFF"
     antiBatStatus.TextColor3 = MUTED
     tagToggle.silentSet(false)
     tagColorSeg.set("Purple")
     refreshTag()
     autoToggle.set(true)
-    saveStatus.Text = "گەڕێندرایەوە"
+    saveStatus.Text = "Reset done"
     saveStatus.TextColor3 = MUTED
 end)
 
 ------------------------------------------------------------------
 local setts = makePage("Settings", 7)
 label(setts, "SETTINGS", 14, TEXT, true).Size = UDim2.new(1, 0, 0, 18)
-label(setts, "کلیل: RightControl بۆ کردنەوە / داخستن.", 9, MUTED)
+label(setts, "Key: RightControl to open / close.", 9, MUTED)
+
+local licLine = label(setts, "", 9, ACCENT2, true)
+if license.key then
+    local days = math.ceil(licenseLeft() / 86400)
+    licLine.Text = string.format("License: %s  •  %d day(s) left", maskKey(license.key), days)
+else
+    licLine.Text = "License: not saved on this device"
+end
+if not hasFS() then
+    label(setts, "No file system — key is asked every run.", 9, Color3.fromRGB(235, 165, 165))
+end
+
 label(setts, "OBITO HUB • Venice", 9, ACCENT, true, Enum.TextXAlignment.Center)
 
 ------------------------------------------------------------------
@@ -1248,7 +1510,7 @@ RunService.RenderStepped:Connect(function(dt)
     end
 
     if not CFG.Enabled then
-        if _G.ObitoStatus then _G.ObitoStatus.Text = "ئامانج: —" end
+        if _G.ObitoStatus then _G.ObitoStatus.Text = "Target: —" end
         return
     end
 
@@ -1259,11 +1521,11 @@ RunService.RenderStepped:Connect(function(dt)
         tHRP = aliveTarget(target)
     end
     if not tHRP then
-        if _G.ObitoStatus then _G.ObitoStatus.Text = "ئامانج: —" end
+        if _G.ObitoStatus then _G.ObitoStatus.Text = "Target: —" end
         return
     end
 
-    if _G.ObitoStatus then _G.ObitoStatus.Text = "ئامانج: " .. target.Name end
+    if _G.ObitoStatus then _G.ObitoStatus.Text = "Target: " .. target.Name end
 
     local hitGoal = posCFrame(tHRP, CFG.Reach, dt)
     local base
@@ -1292,7 +1554,7 @@ RunService.RenderStepped:Connect(function(dt)
 
     if _G.ObitoPlay then
         local dist = math.floor((tHRP.Position - myHRP.Position).Magnitude)
-        _G.ObitoPlay.Text = string.format("چەک: %s   مەودا: %d", tool and tool.Name or "—", dist)
+        _G.ObitoPlay.Text = string.format("Weapon: %s   Dist: %d", tool and tool.Name or "—", dist)
     end
 
     if not tool then return end
