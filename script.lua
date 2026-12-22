@@ -1,5 +1,5 @@
 --[[ ══════════════════════════════════════════════════════════════════
-     OBITO HUB  •  SAB RNG (Duels)   •  v9
+     OBITO HUB  •  SAB RNG (Duels)   •  v10
      ══════════════════════════════════════════════════════════════════ ]]
 
 local Players    = game:GetService("Players")
@@ -15,11 +15,11 @@ local FILE = "ObitoHub_SAB.json"
 
 local CFG = {
     Enabled = false, AntiHit = false, Spin = false, Potato = false,
-    Offset = 3.2, Height = 0.0, SwingRate = 0.02, SpinSpeed = 25,
+    Offset = 3.2, Height = 0.0, SwingRate = 0.01, SpinSpeed = 25,
     MaxDist = 300, AutoSave = true, Keybind = Enum.KeyCode.RightControl,
-    Mode = "Instant", MultiHit = 10, Smoothness = 0.5,
+    Mode = "Instant", MultiHit = 15, Smoothness = 0.5,
     Snap = true, Predict = true, Anchor = false, Pos = "Front",
-    AntiBat = false, Reach = 6, SafeDist = 13,
+    AntiBat = false, Reach = 14, SafeDist = 20,
     TagOn = false, TagName = "obito_fav1", TagTik = "@obito_fav1",
     TagColor = "Purple", TagScale = 1, TagOffset = 2.4,
 }
@@ -572,20 +572,23 @@ end
 -- ▓▓ LICENSE GATE
 ------------------------------------------------------------------
 local LIC_FILE     = "ObitoHub_License.json"
-local KEY_TTL      = 7 * 24 * 60 * 60
+local KEY_TTL      = 5 * 24 * 60 * 60
 local REASK_HOURS  = 24
 
 local KEY_POOL_RAW = [[
-OBT-K7M2-9QPX|OBT-K7M2-H4LN|OBT-K7M2-6YBC|OBT-K7M2-E2SR|OBT-K7M2-N8GF|OBT-K7M2-3UAZ|OBT-K7M2-5JKD|OBT-K7M2-C7MT|OBT-K7M2-V4RX|OBT-K7M2-Y6PW
-OBT-R3V8-9QPX|OBT-R3V8-H4LN|OBT-R3V8-6YBC|OBT-R3V8-E2SR|OBT-R3V8-N8GF|OBT-R3V8-3UAZ|OBT-R3V8-5JKD|OBT-R3V8-C7MT|OBT-R3V8-V4RX|OBT-R3V8-Y6PW
-OBT-W9TD-9QPX|OBT-W9TD-H4LN|OBT-W9TD-6YBC|OBT-W9TD-E2SR|OBT-W9TD-N8GF|OBT-W9TD-3UAZ|OBT-W9TD-5JKD|OBT-W9TD-C7MT|OBT-W9TD-V4RX|OBT-W9TD-Y6PW
-OBT-X4NP-9QPX|OBT-X4NP-H4LN|OBT-X4NP-6YBC|OBT-X4NP-E2SR|OBT-X4NP-N8GF|OBT-X4NP-3UAZ|OBT-X4NP-5JKD|OBT-X4NP-C7MT|OBT-X4NP-V4RX|OBT-X4NP-Y6PW
-OBT-Q6HY-9QPX|OBT-Q6HY-H4LN|OBT-Q6HY-6YBC|OBT-Q6HY-E2SR|OBT-Q6HY-N8GF|OBT-Q6HY-3UAZ|OBT-Q6HY-5JKD|OBT-Q6HY-C7MT|OBT-Q6HY-V4RX|OBT-Q6HY-Y6PW
-OBT-L2FC-9QPX|OBT-L2FC-H4LN|OBT-L2FC-6YBC|OBT-L2FC-E2SR|OBT-L2FC-N8GF|OBT-L2FC-3UAZ|OBT-L2FC-5JKD|OBT-L2FC-C7MT|OBT-L2FC-V4RX|OBT-L2FC-Y6PW
-OBT-Z8BQ-9QPX|OBT-Z8BQ-H4LN|OBT-Z8BQ-6YBC|OBT-Z8BQ-E2SR|OBT-Z8BQ-N8GF|OBT-Z8BQ-3UAZ|OBT-Z8BQ-5JKD|OBT-Z8BQ-C7MT|OBT-Z8BQ-V4RX|OBT-Z8BQ-Y6PW
-OBT-M5JR-9QPX|OBT-M5JR-H4LN|OBT-M5JR-6YBC|OBT-M5JR-E2SR|OBT-M5JR-N8GF|OBT-M5JR-3UAZ|OBT-M5JR-5JKD|OBT-M5JR-C7MT|OBT-M5JR-V4RX|OBT-M5JR-Y6PW
-OBT-T7WK-9QPX|OBT-T7WK-H4LN|OBT-T7WK-6YBC|OBT-T7WK-E2SR|OBT-T7WK-N8GF|OBT-T7WK-3UAZ|OBT-T7WK-5JKD|OBT-T7WK-C7MT|OBT-T7WK-V4RX|OBT-T7WK-Y6PW
-OBT-P9VD-9QPX|OBT-P9VD-H4LN|OBT-P9VD-6YBC|OBT-P9VD-E2SR|OBT-P9VD-N8GF|OBT-P9VD-3UAZ|OBT-P9VD-5JKD|OBT-P9VD-C7MT|OBT-P9VD-V4RX|OBT-P9VD-Y6PW
+OB2-N4QZ-4PWK|OB2-N4QZ-7HZX|OB2-N4QZ-2MND|OB2-N4QZ-9CLR|OB2-N4QZ-5TVB|OB2-N4QZ-8JQF|OB2-N4QZ-3SGX|OB2-N4QZ-6BDP|OB2-N4QZ-4YNK|OB2-N4QZ-1WZR
+OB2-B7LK-4PWK|OB2-B7LK-7HZX|OB2-B7LK-2MND|OB2-B7LK-9CLR|OB2-B7LK-5TVB|OB2-B7LK-8JQF|OB2-B7LK-3SGX|OB2-B7LK-6BDP|OB2-B7LK-4YNK|OB2-B7LK-1WZR
+OB2-F2VX-4PWK|OB2-F2VX-7HZX|OB2-F2VX-2MND|OB2-F2VX-9CLR|OB2-F2VX-5TVB|OB2-F2VX-8JQF|OB2-F2VX-3SGX|OB2-F2VX-6BDP|OB2-F2VX-4YNK|OB2-F2VX-1WZR
+OB2-J9WM-4PWK|OB2-J9WM-7HZX|OB2-J9WM-2MND|OB2-J9WM-9CLR|OB2-J9WM-5TVB|OB2-J9WM-8JQF|OB2-J9WM-3SGX|OB2-J9WM-6BDP|OB2-J9WM-4YNK|OB2-J9WM-1WZR
+OB2-D5RH-4PWK|OB2-D5RH-7HZX|OB2-D5RH-2MND|OB2-D5RH-9CLR|OB2-D5RH-5TVB|OB2-D5RH-8JQF|OB2-D5RH-3SGX|OB2-D5RH-6BDP|OB2-D5RH-4YNK|OB2-D5RH-1WZR
+OB2-G8PC-4PWK|OB2-G8PC-7HZX|OB2-G8PC-2MND|OB2-G8PC-9CLR|OB2-G8PC-5TVB|OB2-G8PC-8JQF|OB2-G8PC-3SGX|OB2-G8PC-6BDP|OB2-G8PC-4YNK|OB2-G8PC-1WZR
+OB2-Y3KN-4PWK|OB2-Y3KN-7HZX|OB2-Y3KN-2MND|OB2-Y3KN-9CLR|OB2-Y3KN-5TVB|OB2-Y3KN-8JQF|OB2-Y3KN-3SGX|OB2-Y3KN-6BDP|OB2-Y3KN-4YNK|OB2-Y3KN-1WZR
+OB2-S6TB-4PWK|OB2-S6TB-7HZX|OB2-S6TB-2MND|OB2-S6TB-9CLR|OB2-S6TB-5TVB|OB2-S6TB-8JQF|OB2-S6TB-3SGX|OB2-S6TB-6BDP|OB2-S6TB-4YNK|OB2-S6TB-1WZR
+OB2-U2MD-4PWK|OB2-U2MD-7HZX|OB2-U2MD-2MND|OB2-U2MD-9CLR|OB2-U2MD-5TVB|OB2-U2MD-8JQF|OB2-U2MD-3SGX|OB2-U2MD-6BDP|OB2-U2MD-4YNK|OB2-U2MD-1WZR
+OB2-H7GV-4PWK|OB2-H7GV-7HZX|OB2-H7GV-2MND|OB2-H7GV-9CLR|OB2-H7GV-5TVB|OB2-H7GV-8JQF|OB2-H7GV-3SGX|OB2-H7GV-6BDP|OB2-H7GV-4YNK|OB2-H7GV-1WZR
+OB2-A9XS-4PWK|OB2-A9XS-7HZX|OB2-A9XS-2MND|OB2-A9XS-9CLR|OB2-A9XS-5TVB|OB2-A9XS-8JQF|OB2-A9XS-3SGX|OB2-A9XS-6BDP|OB2-A9XS-4YNK|OB2-A9XS-1WZR
+OB2-C4ZN-4PWK|OB2-C4ZN-7HZX|OB2-C4ZN-2MND|OB2-C4ZN-9CLR|OB2-C4ZN-5TVB|OB2-C4ZN-8JQF|OB2-C4ZN-3SGX|OB2-C4ZN-6BDP|OB2-C4ZN-4YNK|OB2-C4ZN-1WZR
+OB2-E8QT-4PWK|OB2-E8QT-7HZX|OB2-E8QT-2MND|OB2-E8QT-9CLR|OB2-E8QT-5TVB|OB2-E8QT-8JQF|OB2-E8QT-3SGX|OB2-E8QT-6BDP|OB2-E8QT-4YNK|OB2-E8QT-1WZR
 ]]
 
 local KEY_POOL = {}
@@ -634,8 +637,13 @@ local function saveLicense()
     end)
 end
 
+local function keyIsNew(k)
+    return (k ~= nil and KEY_POOL[k] == true)
+end
+
 local function isLicensed()
     if not license.key then return false end
+    if not keyIsNew(license.key) then return false end
     if os.time() >= license.expires then return false end
     if REASK_HOURS > 0 and (os.time() - license.lastCheck) >= REASK_HOURS * 3600 then return false end
     return true
@@ -653,7 +661,8 @@ local oldGate = CoreGui:FindFirstChild("ObitoKeyGate")
 if oldGate then oldGate:Destroy() end
 
 if not gateDone then
-    local reCheck = (license.key ~= nil and os.time() < license.expires)
+    local staleKey = (license.key ~= nil and not keyIsNew(license.key))
+    local reCheck = (license.key ~= nil and keyIsNew(license.key) and os.time() < license.expires)
 
     local gsg = Instance.new("ScreenGui")
     gsg.Name = "ObitoKeyGate"
@@ -671,7 +680,7 @@ if not gateDone then
     shade.Parent = gsg
 
     local card = Instance.new("Frame")
-    card.Size = UDim2.fromOffset(370, 268)
+    card.Size = UDim2.fromOffset(370, 286)
     card.Position = UDim2.fromScale(0.5, 0.5)
     card.AnchorPoint = Vector2.new(0.5, 0.5)
     card.BackgroundColor3 = Color3.fromRGB(17, 14, 23)
@@ -702,12 +711,15 @@ if not gateDone then
     kTitle.Size = UDim2.new(1, 0, 0, 24); kTitle.Position = UDim2.fromOffset(0, 20)
     kTitle.Font = Enum.Font.GothamBlack
 
-    local kSub = label(card, "One key • one device • 7 days", 10, MUTED, false, Enum.TextXAlignment.Center)
+    local kSub = label(card, "One key • one device • 5 days", 10, MUTED, false, Enum.TextXAlignment.Center)
     kSub.Size = UDim2.new(1, 0, 0, 14); kSub.Position = UDim2.fromOffset(0, 46)
 
     local kHint = label(card, "", 9, ACCENT2, true, Enum.TextXAlignment.Center)
     kHint.Size = UDim2.new(1, -48, 0, 14); kHint.Position = UDim2.fromOffset(24, 62)
-    if reCheck then
+    if staleKey then
+        kHint.Text = "New key required after this update"
+        kHint.TextColor3 = Color3.fromRGB(245, 175, 190)
+    elseif reCheck then
         kHint.Text = "24h re-check — your key: " .. maskKey(license.key)
     end
 
@@ -719,7 +731,7 @@ if not gateDone then
     kBox.Font = Enum.Font.GothamBold
     kBox.TextSize = 13
     kBox.TextColor3 = Color3.fromRGB(240, 232, 255)
-    kBox.PlaceholderText = "OBT-XXXX-XXXX"
+    kBox.PlaceholderText = "OB2-XXXX-XXXX"
     kBox.PlaceholderColor3 = MUTED
     kBox.ClearTextOnFocus = false
     kBox.Text = ""
@@ -742,15 +754,18 @@ if not gateDone then
     kBtn.Parent = card
     corner(kBtn, 9)
 
-    local kFoot = label(card, "Key works 7 days from first activation, then stops.", 9, Color3.fromRGB(105, 100, 120), false, Enum.TextXAlignment.Center)
+    local kFoot = label(card, "Key works 5 days from first activation, then stops.", 9, Color3.fromRGB(105, 100, 120), false, Enum.TextXAlignment.Center)
     kFoot.Size = UDim2.new(1, 0, 0, 14); kFoot.Position = UDim2.fromOffset(0, 200)
 
     local kFoot2 = label(card, "Asked again every 24 hours.", 9, Color3.fromRGB(105, 100, 120), false, Enum.TextXAlignment.Center)
     kFoot2.Size = UDim2.new(1, 0, 0, 14); kFoot2.Position = UDim2.fromOffset(0, 216)
 
+    local kFoot3 = label(card, "Old OBT- keys no longer work.", 9, Color3.fromRGB(105, 100, 120), false, Enum.TextXAlignment.Center)
+    kFoot3.Size = UDim2.new(1, 0, 0, 14); kFoot3.Position = UDim2.fromOffset(0, 232)
+
     if not hasFS() then
         local kNo = label(card, "No file system — key asked every run.", 9, Color3.fromRGB(235, 165, 165), false, Enum.TextXAlignment.Center)
-        kNo.Size = UDim2.new(1, 0, 0, 14); kNo.Position = UDim2.fromOffset(0, 234)
+        kNo.Size = UDim2.new(1, 0, 0, 14); kNo.Position = UDim2.fromOffset(0, 252)
     end
 
     local busy = false
@@ -762,8 +777,8 @@ if not gateDone then
             kStatus.TextColor3 = Color3.fromRGB(235, 175, 175)
             return
         end
-        if not KEY_POOL[k] then
-            kStatus.Text = "✗ Invalid key"
+        if not keyIsNew(k) then
+            kStatus.Text = "✗ Invalid or old key"
             kStatus.TextColor3 = Color3.fromRGB(240, 150, 150)
             return
         end
@@ -828,28 +843,130 @@ sg.IgnoreGuiInset = true; sg.DisplayOrder = 999
 pcall(function() sg.Parent = CoreGui end)
 if not sg.Parent then sg.Parent = LP:WaitForChild("PlayerGui") end
 
+local vp0 = workspace.CurrentCamera.ViewportSize
+
 local openBtn = Instance.new("TextButton")
-openBtn.Size = UDim2.fromOffset(44, 44)
-openBtn.Position = UDim2.new(0, 16, 0.5, 0)
-openBtn.BackgroundColor3 = Color3.fromRGB(28, 22, 40)
+openBtn.Name = "Launcher"
+openBtn.Size = UDim2.fromOffset(62, 62)
+openBtn.Position = UDim2.new(0, 18, 0, math.floor(vp0.Y * 0.5) - 31)
+openBtn.BackgroundColor3 = Color3.fromRGB(19, 15, 28)
+openBtn.BackgroundTransparency = 0.08
 openBtn.BorderSizePixel = 0
-openBtn.Font = Enum.Font.GothamBlack
-openBtn.TextSize = 19
-openBtn.TextColor3 = Color3.fromRGB(225, 200, 255)
-openBtn.Text = "O"
+openBtn.AutoButtonColor = false
+openBtn.Text = ""
 openBtn.Visible = false
 openBtn.Parent = sg
-corner(openBtn, 22)
-stroke(openBtn, ACCENT, 1.5, 0.15)
-local og = Instance.new("UIGradient")
-og.Color = ColorSequence.new(Color3.fromRGB(60, 40, 110), Color3.fromRGB(24, 20, 36))
-og.Rotation = 120; og.Parent = openBtn
+corner(openBtn, 31)
+local obStroke = stroke(openBtn, ACCENT, 1.6, 0.2)
+
+local obGrad = Instance.new("UIGradient")
+obGrad.Color = ColorSequence.new(Color3.fromRGB(72, 46, 130), Color3.fromRGB(22, 18, 34))
+obGrad.Rotation = 135
+obGrad.Parent = openBtn
+
+local obGlow = Instance.new("Frame")
+obGlow.Size = UDim2.fromOffset(84, 84)
+obGlow.Position = UDim2.fromScale(0.5, 0.5)
+obGlow.AnchorPoint = Vector2.new(0.5, 0.5)
+obGlow.BackgroundColor3 = ACCENT
+obGlow.BackgroundTransparency = 0.82
+obGlow.BorderSizePixel = 0
+obGlow.ZIndex = 0
+obGlow.Parent = openBtn
+corner(obGlow, 42)
+
+Tween:Create(obGlow, TweenInfo.new(1.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+    Size = UDim2.fromOffset(102, 102),
+    BackgroundTransparency = 0.93,
+}):Play()
+
+local orbit = Instance.new("Frame")
+orbit.Size = UDim2.fromScale(1, 1)
+orbit.BackgroundTransparency = 1
+orbit.Parent = openBtn
+
+local function orbitDot(px, py)
+    local d = Instance.new("Frame")
+    d.Size = UDim2.fromOffset(5, 5)
+    d.AnchorPoint = Vector2.new(0.5, 0.5)
+    d.Position = UDim2.fromScale(px, py)
+    d.BackgroundColor3 = Color3.fromRGB(205, 165, 255)
+    d.BorderSizePixel = 0
+    d.Parent = orbit
+    corner(d, 3)
+end
+orbitDot(0.5, 0.03)
+orbitDot(0.5, 0.97)
+orbitDot(0.03, 0.5)
+
+Tween:Create(orbit, TweenInfo.new(4.5, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1), { Rotation = 360 }):Play()
+
+local icon = Instance.new("ImageLabel")
+icon.Size = UDim2.fromScale(0.6, 0.6)
+icon.Position = UDim2.fromScale(0.5, 0.5)
+icon.AnchorPoint = Vector2.new(0.5, 0.5)
+icon.BackgroundTransparency = 1
+icon.Image = "rbxassetid://112833754496212"
+icon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+icon.ScaleType = Enum.ScaleType.Fit
+icon.Parent = openBtn
+
+local iconGrad = Instance.new("UIGradient")
+iconGrad.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(222, 205, 255))
+iconGrad.Rotation = 45
+iconGrad.Parent = icon
+
+local tip = Instance.new("TextLabel")
+tip.Size = UDim2.fromOffset(90, 16)
+tip.Position = UDim2.new(1, 12, 0.5, -8)
+tip.BackgroundTransparency = 1
+tip.Font = Enum.Font.GothamBold
+tip.TextSize = 9
+tip.TextColor3 = Color3.fromRGB(215, 200, 240)
+tip.TextXAlignment = Enum.TextXAlignment.Left
+tip.Text = "MENU"
+tip.TextTransparency = 1
+tip.Parent = openBtn
 
 openBtn.MouseEnter:Connect(function()
-    Tween:Create(openBtn, TweenInfo.new(0.15), { Size = UDim2.fromOffset(50, 50) }):Play()
+    Tween:Create(openBtn, TweenInfo.new(0.15), { Size = UDim2.fromOffset(68, 68) }):Play()
+    Tween:Create(obStroke, TweenInfo.new(0.15), { Transparency = 0 }):Play()
+    Tween:Create(tip, TweenInfo.new(0.15), { TextTransparency = 0 }):Play()
 end)
 openBtn.MouseLeave:Connect(function()
-    Tween:Create(openBtn, TweenInfo.new(0.15), { Size = UDim2.fromOffset(44, 44) }):Play()
+    Tween:Create(openBtn, TweenInfo.new(0.15), { Size = UDim2.fromOffset(62, 62) }):Play()
+    Tween:Create(obStroke, TweenInfo.new(0.15), { Transparency = 0.2 }):Play()
+    Tween:Create(tip, TweenInfo.new(0.15), { TextTransparency = 1 }):Play()
+end)
+
+local launcherDragging, launcherMoved = false, 0
+local launcherStart, launcherPos = nil, nil
+
+openBtn.InputBegan:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+        launcherDragging = true
+        launcherMoved = 0
+        launcherStart = i.Position
+        launcherPos = openBtn.Position
+    end
+end)
+UserInput.InputChanged:Connect(function(i)
+    if launcherDragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+        local d = i.Position - launcherStart
+        launcherMoved = math.max(launcherMoved, math.abs(d.X) + math.abs(d.Y))
+        local vp = workspace.CurrentCamera.ViewportSize
+        openBtn.Position = UDim2.new(
+            0,
+            math.clamp(launcherPos.X.Offset + d.X, 4, vp.X - 74),
+            0,
+            math.clamp(launcherPos.Y.Offset + d.Y, 4, vp.Y - 74)
+        )
+    end
+end)
+UserInput.InputEnded:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+        launcherDragging = false
+    end
 end)
 
 ------------------------------------------------------------------
@@ -1063,10 +1180,10 @@ attachToggle(rowSpin)
 
 newSlider(combat, 5, 60, 25, "Spin Speed", " rad/s", function(v) CFG.SpinSpeed = v; autoSave() end)
 newSlider(combat, 2, 6, 3.2, "Normal Offset", " studs", function(v) CFG.Offset = v; autoSave() end)
-newSlider(combat, 0.01, 0.25, 0.02, "Swing Rate", " s", function(v) CFG.SwingRate = v; autoSave() end)
+newSlider(combat, 0.01, 0.25, 0.01, "Swing Rate", " s", function(v) CFG.SwingRate = v; autoSave() end)
 
-local reachSlider = newSlider(combat, 2, 14, 6, "Max Range (hit range)", " studs", function(v) CFG.Reach = v; autoSave() end)
-local safeSlider = newSlider(combat, 6, 30, 13, "Safe Distance", " studs", function(v) CFG.SafeDist = v; autoSave() end)
+local reachSlider = newSlider(combat, 2, 14, 14, "Max Range (hit range)", " studs", function(v) CFG.Reach = v; autoSave() end)
+local safeSlider = newSlider(combat, 6, 30, 20, "Safe Distance", " studs", function(v) CFG.SafeDist = v; autoSave() end)
 
 mkBtn(combat, "MAX RANGE — FULL REACH", 11, Color3.fromRGB(44, 30, 56), Color3.fromRGB(220, 195, 250), function()
     CFG.Reach = 14
@@ -1120,7 +1237,7 @@ local modeSeg = segmented(play, {
     { key = "Velocity", label = "Velocity" },
 }, "Instant", function(k) CFG.Mode = k; autoSave() end)
 
-local hitSlider = newSlider(play, 1, 15, 10, "Hits per frame", " x", function(v) CFG.MultiHit = v; autoSave() end)
+local hitSlider = newSlider(play, 1, 15, 15, "Hits per frame", " x", function(v) CFG.MultiHit = v; autoSave() end)
 local smoothSlider = newSlider(play, 0.05, 1, 0.5, "Smoothness", "", function(v) CFG.Smoothness = v; autoSave() end)
 
 local rowSnap = row(play, 8, Color3.fromRGB(28, 24, 38), Color3.fromRGB(58, 50, 74))
@@ -1148,9 +1265,15 @@ _G.ObitoPlay = playInfo
 presetBtn.MouseButton1Click:Connect(function()
     CFG.Mode, CFG.MultiHit, CFG.SwingRate = "Instant", 15, 0.01
     CFG.Offset, CFG.Snap, CFG.Predict, CFG.Pos = 3.2, true, true, "Front"
+    CFG.Reach, CFG.AntiBat = 14, false
+    CFG.SafeDist = 20
     modeSeg.set("Instant"); posSeg.set("Front")
     hitSlider.silentSet(15)
+    reachSlider.silentSet(14); safeSlider.silentSet(20)
     snapToggle.silentSet(true); predToggle.silentSet(true)
+    antiBatToggle.silentSet(false)
+    antiBatStatus.Text = "Anti Bat: OFF"
+    antiBatStatus.TextColor3 = MUTED
     playInfo.Text = "✓ Preset applied"
     playInfo.TextColor3 = Color3.fromRGB(140, 235, 165)
     autoSave()
@@ -1383,13 +1506,13 @@ mkBtn(savePage, "RESET ALL", 7, Color3.fromRGB(48, 30, 34), Color3.fromRGB(245, 
     spinToggle.set(false)
     antiToggle.set(false)
     if CFG.Potato then potToggle.set(false) end
-    CFG.Offset, CFG.SwingRate, CFG.SpinSpeed = 3.2, 0.02, 25
-    CFG.MultiHit, CFG.Smoothness, CFG.Mode, CFG.Pos = 10, 0.5, "Instant", "Front"
+    CFG.Offset, CFG.SwingRate, CFG.SpinSpeed = 3.2, 0.01, 25
+    CFG.MultiHit, CFG.Smoothness, CFG.Mode, CFG.Pos = 15, 0.5, "Instant", "Front"
     CFG.Snap, CFG.Predict, CFG.Anchor = true, true, false
-    CFG.AntiBat, CFG.Reach, CFG.SafeDist = false, 6, 13
+    CFG.AntiBat, CFG.Reach, CFG.SafeDist = false, 14, 20
     CFG.TagName, CFG.TagTik, CFG.TagColor, CFG.TagScale, CFG.TagOffset = "obito_fav1", "@obito_fav1", "Purple", 1, 2.4
-    hitSlider.silentSet(10); smoothSlider.silentSet(0.5)
-    reachSlider.silentSet(6); safeSlider.silentSet(13)
+    hitSlider.silentSet(15); smoothSlider.silentSet(0.5)
+    reachSlider.silentSet(14); safeSlider.silentSet(20)
     modeSeg.set("Instant"); posSeg.set("Front")
     snapToggle.silentSet(true); predToggle.silentSet(true); anchorToggle.silentSet(false)
     antiBatToggle.silentSet(false)
@@ -1409,9 +1532,12 @@ label(setts, "SETTINGS", 14, TEXT, true).Size = UDim2.new(1, 0, 0, 18)
 label(setts, "Key: RightControl to open / close.", 9, MUTED)
 
 local licLine = label(setts, "", 9, ACCENT2, true)
-if license.key then
+if license.key and keyIsNew(license.key) then
     local days = math.ceil(licenseLeft() / 86400)
     licLine.Text = string.format("License: %s  •  %d day(s) left", maskKey(license.key), days)
+elseif license.key then
+    licLine.Text = "License: old key — new key required"
+    licLine.TextColor3 = Color3.fromRGB(235, 165, 165)
 else
     licLine.Text = "License: not saved on this device"
 end
@@ -1456,7 +1582,10 @@ local function closeMenu()
     task.delay(0.16, function() if not isOpen then win.Visible = false end end)
 end
 
-openBtn.MouseButton1Click:Connect(function() if isOpen then closeMenu() else openMenu() end end)
+openBtn.MouseButton1Click:Connect(function()
+    if launcherMoved > 8 then return end
+    if isOpen then closeMenu() else openMenu() end
+end)
 closeBtn.MouseButton1Click:Connect(closeMenu)
 for name, t in pairs(tabBtns) do
     t.btn.MouseButton1Click:Connect(function() showPage(name) end)
@@ -1527,7 +1656,8 @@ RunService.RenderStepped:Connect(function(dt)
 
     if _G.ObitoStatus then _G.ObitoStatus.Text = "Target: " .. target.Name end
 
-    local hitGoal = posCFrame(tHRP, CFG.Reach, dt)
+    local hitDist = CFG.AntiBat and CFG.Reach or CFG.Offset
+    local hitGoal = posCFrame(tHRP, hitDist, dt)
     local base
     if CFG.AntiBat then
         base = posCFrame(tHRP, math.max(CFG.SafeDist, CFG.Reach + 1), dt)
@@ -1765,7 +1895,7 @@ foot.BackgroundTransparency = 1
 foot.Font = Enum.Font.Gotham
 foot.TextSize = 9
 foot.TextColor3 = Color3.fromRGB(110, 105, 125)
-foot.Text = "venice  •  v9"
+foot.Text = "venice  •  v10"
 foot.ZIndex = 108
 foot.Parent = holder
 
